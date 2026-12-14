@@ -1,3 +1,4 @@
+import { CTA_CARD, chamadaComentario, usaComentario } from "../_shared/instagram-comentario.ts";
 import { comContextoIA, noContextoIA } from "../_shared/ia-uso.ts";
 // Vozes Paranaenses — instagram-selecionar
 //
@@ -293,6 +294,9 @@ Deno.serve(comContextoIA("instagram-selecionar", async (req) => {
     const l = porId.get(a.materia.id)!;
     try {
       const { card, red, fotoUrl, credito } = await cardDaMateria(l, a.classe, undefined, quando);
+      // "Comente LINK e receba no direct" (fora alerta, tragédia e segurança).
+      const comentario = usaComentario(a.classe);
+      if (comentario) (card as { cta?: string }).cta = CTA_CARD;
       const png = await renderizarCard(card);
       const postId = crypto.randomUUID();
       const imagens = await subir(postId, [png]);
@@ -300,7 +304,7 @@ Deno.serve(comContextoIA("instagram-selecionar", async (req) => {
       const local = [l.cidade_principal, nomeRegiao && l.regiao?.slug !== "nacional" && l.regiao?.slug !== "internacional" ? nomeRegiao : null].filter(Boolean).join(" · ") || null;
       const legenda = montarLegenda({
         texto: red?.legenda ?? l.titulo, local, credito: card.formato === "foto" ? credito : null,
-        chamada: a.classe === "alerta" ? "Mais informações no link da bio." : undefined,
+        chamada: comentario ? chamadaComentario("avulso") : a.classe === "alerta" ? "Mais informações no link da bio." : undefined,
         hashtags: hashtags(a.materia, nomeRegiao),
       });
       const { error } = await sb.from("instagram_posts").insert({
@@ -332,6 +336,7 @@ Deno.serve(comContextoIA("instagram-selecionar", async (req) => {
         for (let i = 0; i < laminas.length && dentro(); i++) {
           const l = porId.get(laminas[i].materia.id)!;
           const { card } = await cardDaMateria(l, "regional", { atual: i + 1, total: laminas.length });
+          (card as { cta?: string }).cta = CTA_CARD;
           pngs.push(await renderizarCard(card));
         }
         const postId = crypto.randomUUID();
@@ -339,7 +344,7 @@ Deno.serve(comContextoIA("instagram-selecionar", async (req) => {
         const linhasGiro = giro.map((g) => porId.get(g.materia.id)!);
         const texto = `Giro pelo Paraná: as notícias de hoje em ${giro.length} regiões.\n\n` +
           linhasGiro.map((l, i) => `${i + 1}. ${NOME_REGIAO[l.regiao?.slug ?? ""] ?? l.regiao?.nome}${l.cidade_principal ? ` (${l.cidade_principal})` : ""}: ${l.titulo}`).join("\n");
-        const legenda = montarLegenda({ texto, chamada: "Leia todas no link da bio.", hashtags: ["#VozesParanaenses", "#Parana", "#GiroPeloParana"] });
+        const legenda = montarLegenda({ texto, chamada: chamadaComentario("giro"), hashtags: ["#VozesParanaenses", "#Parana", "#GiroPeloParana"] });
         const { error } = await sb.from("instagram_posts").insert({
           id: postId, tipo: "giro", classe: "regional", status: "agendado", artigos: linhasGiro.map((l) => l.id),
           score: Math.max(...giro.map((g) => g.score)), motivo: `giro · ${giro.length} regiões`, card: capa, legenda, imagens,
@@ -360,11 +365,11 @@ Deno.serve(comContextoIA("instagram-selecionar", async (req) => {
     const quando = horarios.get("coluna");
     if (quando) {
       try {
-        const card: Card = { formato: "coluna", coluna: "Vozes Políticas", titulo: coluna.titulo, linhaFina: coluna.subtitulo, notas: coluna.notas.filter((n) => !/^o tabuleiro$/i.test(n)).slice(0, 4) };
+        const card: Card = { formato: "coluna", coluna: "Vozes Políticas", titulo: coluna.titulo, linhaFina: coluna.subtitulo, notas: coluna.notas.filter((n) => !/^o tabuleiro$/i.test(n)).slice(0, 4), cta: CTA_CARD };
         const postId = crypto.randomUUID();
         const imagens = await subir(postId, [await renderizarCard(card)]);
         const texto = `Vozes Políticas: ${coluna.titulo}\n\n${coluna.subtitulo ?? ""}\n\nNesta edição: ${coluna.notas.join("; ")}.`;
-        const legenda = montarLegenda({ texto, chamada: "A coluna inteira no link da bio.", hashtags: ["#VozesPoliticas", "#VozesParanaenses", "#Parana"] });
+        const legenda = montarLegenda({ texto, chamada: chamadaComentario("coluna"), hashtags: ["#VozesPoliticas", "#VozesParanaenses", "#Parana"] });
         const { error } = await sb.from("instagram_posts").insert({
           id: postId, tipo: "coluna", classe: "coluna", status: "agendado", edicao_id: coluna.id, score: 35, motivo: "edição nova da coluna",
           card, legenda, imagens, links: [{ titulo: coluna.titulo, url: `${SITE}/coluna/vozes-politicas/${coluna.slug ?? coluna.id}` }], agendado_para: quando.toISOString(),

@@ -13,6 +13,7 @@
 // Body opcional: { post_id?: string } — publica esse post agora (botão do
 // painel), respeitando ainda conta, ligado e intervalo de segurança mínimo.
 
+import { automacaoDoPost } from "../_shared/instagram-comentario.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { exigirInterno } from "../_shared/auth.ts";
 import { chaveVisual } from "../_shared/instagram-cards.ts";
@@ -43,7 +44,7 @@ function json(body: unknown, status = 200) {
 const horaSP = (d: Date) => Number(new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", hour12: false }).format(d));
 const inicioDoDiaSP = (d: Date) => new Date(`${new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(d)}T00:00:00-03:00`);
 
-type Post = { id: string; tipo: string; classe: string | null; legenda: string; imagens: string[]; agendado_para: string | null; card: { formato?: string; fundo?: string } | null };
+type Post = { id: string; tipo: string; classe: string | null; legenda: string; imagens: string[]; links: { titulo: string; url: string }[] | null; agendado_para: string | null; card: { formato?: string; fundo?: string } | null };
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
@@ -80,7 +81,7 @@ Deno.serve(async (req) => {
     .eq("status", "publicando").lt("atualizado_em", new Date(agora.getTime() - 20 * 60_000).toISOString());
 
   // Próximo post.
-  let q = sb.from("instagram_posts").select("id, tipo, classe, legenda, imagens, agendado_para, card").eq("status", "agendado");
+  let q = sb.from("instagram_posts").select("id, tipo, classe, legenda, imagens, links, agendado_para, card").eq("status", "agendado");
   q = manual ? q.eq("id", body.post_id!) : q.lte("agendado_para", agora.toISOString());
   const { data: fila } = await q.order("agendado_para", { ascending: true }).limit(5);
   const candidatos = (fila ?? []) as Post[];
@@ -115,7 +116,7 @@ Deno.serve(async (req) => {
   // Confere a conta antes de cada post.
   const auth = { Authorization: `Bearer ${zernioKey}` };
   const contas = await fetch(`${ZERNIO}/accounts`, { headers: auth }).then((r) => r.ok ? r.json() : null).catch(() => null);
-  const lista = (contas?.accounts ?? []) as Array<{ _id: string; platform: string; username?: string; isActive?: boolean }>;
+  const lista = (contas?.accounts ?? []) as Array<{ _id: string; platform: string; username?: string; isActive?: boolean; profileId?: string | { _id?: string } }>;
   const conta = lista.find((a) => a._id === cfg.zernio_account_id);
   const usuario = (conta?.username ?? "").replace(/^@/, "").toLowerCase();
   if (!conta || conta.platform !== "instagram" || usuario !== String(cfg.zernio_username).toLowerCase()) {
@@ -168,5 +169,24 @@ Deno.serve(async (req) => {
   const j = await res.json().catch(() => ({}));
   const zid = j?.post?._id ?? j?._id ?? j?.id ?? null;
   await sb.from("instagram_posts").update({ status: "publicado", zernio_post_id: zid, erro: null, atualizado_em: new Date().toISOString() }).eq("id", post.id);
-  return json({ ok: true, publicado: post.id, zernio_post_id: zid, tipo: post.tipo });
+
+  // "Comente LINK": automação do Zernio presa a ESTE post, com o link da
+  // matéria dele (o carrossel do Giro manda um cartão por matéria). Falha aqui
+  // não desfaz o post: fica anotada no campo erro do post publicado.
+  let automacao: string | null = null;
+  const profileId = typeof conta.profileId === "string" ? conta.profileId : conta.profileId?._id;
+  const plataformas = (j?.post?.platforms ?? j?.platforms ?? []) as Array<{ platform?: string; platformPostId?: string }>;
+  const platformPostId = plataformas.find((x) => x.platform === "instagram")?.platformPostId ?? null;
+  const corpo = zid && profileId ? automacaoDoPost(post, { profileId, accountId: cfg.zernio_account_id, zernioPostId: zid, platformPostId }) : null;
+  if (corpo) {
+    try {
+      const r = await fetch(`${ZERNIO}/comment-automations`, { method: "POST", headers: { ...auth, "Content-Type": "application/json" }, body: JSON.stringify(corpo) });
+      const jr = await r.json().catch(() => ({}));
+      if (r.ok) automacao = jr?.automation?.id ?? jr?.id ?? "criada";
+      else await sb.from("instagram_posts").update({ erro: `automacao_link ${r.status}: ${JSON.stringify(jr).slice(0, 300)}` }).eq("id", post.id);
+    } catch (e) {
+      await sb.from("instagram_posts").update({ erro: `automacao_link: ${(e as Error).message}` }).eq("id", post.id);
+    }
+  }
+  return json({ ok: true, publicado: post.id, zernio_post_id: zid, tipo: post.tipo, automacao_link: automacao });
 });
