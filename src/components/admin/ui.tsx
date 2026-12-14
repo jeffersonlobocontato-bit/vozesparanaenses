@@ -2,7 +2,8 @@ import { useState, type ReactNode } from "react";
 
 // Kit comum do painel admin. Toda página usa estas peças, para o painel ter
 // um só jeito de mostrar cabeçalho, seção, botão, status e estado vazio.
-// Cores: tinta #12201E (ink), laranja #E29F65 (marca), fios slate-200.
+// Cores: tokens --vz-* do tema do painel (src/styles/admin-tema.css) — grafite em
+// camadas, linhas finas, laranja como acento; escuro e claro.
 
 export function PageHeader({
   eyebrow,
@@ -16,15 +17,15 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-5">
+    <div className="flex flex-wrap items-end justify-between gap-4 pb-2">
       <div className="min-w-0">
         {eyebrow && (
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#B5651D]">
+          <p className="text-[13px] font-semibold text-[var(--vz-acc)]">
             {eyebrow}
           </p>
         )}
-        <h1 className="mt-1 text-3xl font-bold text-[#12201E]">{title}</h1>
-        {subtitle && <p className="mt-1 max-w-2xl text-sm text-slate-500">{subtitle}</p>}
+        <h1 className="mt-1 text-[26px] font-extrabold leading-tight tracking-[-0.02em] text-[var(--vz-t0)]">{title}</h1>
+        {subtitle && <p className="mt-1 max-w-2xl text-[13px] text-[var(--vz-t1)]">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
@@ -48,12 +49,12 @@ export function Section({
   padded?: boolean;
 }) {
   return (
-    <section className={`rounded-2xl border border-slate-200 bg-white shadow-sm ${className}`}>
+    <section className={`rounded-[14px] border border-[var(--vz-line)] bg-[var(--vz-bg2)] shadow-[var(--vz-shadow)] ${className}`}>
       {(title || aside) && (
-        <div className="flex flex-wrap items-end justify-between gap-3 border-b border-slate-100 px-5 py-4">
+        <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[var(--vz-line)] px-5 py-4">
           <div className="min-w-0">
-            {title && <h2 className="text-sm font-bold uppercase tracking-[0.12em] text-[#12201E]">{title}</h2>}
-            {subtitle && <p className="mt-0.5 text-xs text-slate-500">{subtitle}</p>}
+            {title && <h2 className="text-base font-bold text-[var(--vz-t0)]">{title}</h2>}
+            {subtitle && <p className="mt-0.5 text-xs text-[var(--vz-t1)]">{subtitle}</p>}
           </div>
           {aside}
         </div>
@@ -65,22 +66,22 @@ export function Section({
 
 /** Compatibilidade: cartão simples. Prefira Section. */
 export function AdminCard({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-2xl border border-slate-200 bg-white p-4 shadow-sm ${className}`}>{children}</div>;
+  return <div className={`rounded-[14px] border border-[var(--vz-line)] bg-[var(--vz-bg2)] p-4 shadow-[var(--vz-shadow)] ${className}`}>{children}</div>;
 }
 
 type Variante = "primary" | "secondary" | "danger" | "ghost" | "success";
 const VARIANTES: Record<Variante, string> = {
-  primary: "bg-[#12201E] text-white hover:bg-[#1e3531] border border-[#12201E]",
-  secondary: "bg-white text-[#12201E] border border-slate-300 hover:border-[#12201E]",
-  danger: "bg-white text-red-700 border border-red-300 hover:bg-red-50",
-  ghost: "bg-transparent text-slate-600 border border-transparent hover:bg-slate-100 hover:text-[#12201E]",
-  success: "bg-emerald-700 text-white border border-emerald-700 hover:bg-emerald-800",
+  primary: "bg-[var(--vz-acc)] text-[var(--vz-on-acc)] border border-[var(--vz-acc)] hover:bg-[var(--vz-acc2)] hover:border-[var(--vz-acc2)]",
+  secondary: "bg-[var(--vz-bg2)] text-[var(--vz-t0)] border border-[var(--vz-line2)] hover:bg-[var(--vz-bg3)]",
+  danger: "bg-[var(--vz-bg2)] text-[var(--vz-bad)] border border-[color-mix(in_srgb,var(--vz-bad)_40%,transparent)] hover:bg-[color-mix(in_srgb,var(--vz-bad)_10%,transparent)]",
+  ghost: "bg-transparent text-[var(--vz-t1)] border border-transparent hover:bg-[var(--vz-bg3)] hover:text-[var(--vz-t0)]",
+  success: "bg-[var(--vz-ok)] text-[var(--vz-on-acc)] border border-[var(--vz-ok)] hover:opacity-90",
 };
 
 /** Classe de botão (para <button>, <a> ou <Link>). */
 export function btn(variante: Variante = "secondary", tamanho: "sm" | "md" = "md") {
-  const t = tamanho === "sm" ? "px-2.5 py-1 text-xs" : "px-3.5 py-2 text-sm";
-  return `inline-flex items-center justify-center gap-1.5 rounded-lg font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B6E8F] ${t} ${VARIANTES[variante]}`;
+  const t = tamanho === "sm" ? "px-2.5 py-1 text-xs rounded-lg" : "min-h-[40px] px-3.5 py-2 text-[13px] rounded-[10px]";
+  return `inline-flex items-center justify-center gap-1.5 font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--vz-acc)] ${t} ${VARIANTES[variante]}`;
 }
 
 /**
@@ -130,27 +131,27 @@ export function ConfirmButton({
 }
 
 const TOM_STATUS: Record<string, string> = {
-  publicado: "bg-emerald-100 text-emerald-800",
-  ativo: "bg-emerald-100 text-emerald-800",
-  ativa: "bg-emerald-100 text-emerald-800",
-  aprovado: "bg-emerald-100 text-emerald-800",
-  pago: "bg-emerald-100 text-emerald-800",
-  rascunho: "bg-amber-100 text-amber-800",
-  revisao: "bg-amber-100 text-amber-800",
-  pendente: "bg-amber-100 text-amber-800",
-  aguardando: "bg-amber-100 text-amber-800",
-  rejeitado: "bg-rose-100 text-rose-800",
-  recusado: "bg-rose-100 text-rose-800",
-  inativo: "bg-slate-100 text-slate-600",
-  inativa: "bg-slate-100 text-slate-600",
-  pausada: "bg-slate-100 text-slate-600",
-  expirado: "bg-slate-100 text-slate-600",
-  encerrada: "bg-slate-100 text-slate-600",
-  agendado: "bg-sky-100 text-sky-800",
-  publicando: "bg-sky-100 text-sky-800",
-  erro: "bg-rose-100 text-rose-800",
-  vetado: "bg-slate-100 text-slate-600",
-  descartado: "bg-slate-100 text-slate-600",
+  publicado: "bg-[color-mix(in_srgb,var(--vz-ok)_15%,transparent)] text-[var(--vz-ok)]",
+  ativo: "bg-[color-mix(in_srgb,var(--vz-ok)_15%,transparent)] text-[var(--vz-ok)]",
+  ativa: "bg-[color-mix(in_srgb,var(--vz-ok)_15%,transparent)] text-[var(--vz-ok)]",
+  aprovado: "bg-[color-mix(in_srgb,var(--vz-ok)_15%,transparent)] text-[var(--vz-ok)]",
+  pago: "bg-[color-mix(in_srgb,var(--vz-ok)_15%,transparent)] text-[var(--vz-ok)]",
+  rascunho: "bg-[color-mix(in_srgb,var(--vz-warn)_15%,transparent)] text-[var(--vz-warn)]",
+  revisao: "bg-[color-mix(in_srgb,var(--vz-warn)_15%,transparent)] text-[var(--vz-warn)]",
+  pendente: "bg-[color-mix(in_srgb,var(--vz-warn)_15%,transparent)] text-[var(--vz-warn)]",
+  aguardando: "bg-[color-mix(in_srgb,var(--vz-warn)_15%,transparent)] text-[var(--vz-warn)]",
+  rejeitado: "bg-[color-mix(in_srgb,var(--vz-bad)_15%,transparent)] text-[var(--vz-bad)]",
+  recusado: "bg-[color-mix(in_srgb,var(--vz-bad)_15%,transparent)] text-[var(--vz-bad)]",
+  inativo: "bg-[var(--vz-bg3)] text-[var(--vz-t1)]",
+  inativa: "bg-[var(--vz-bg3)] text-[var(--vz-t1)]",
+  pausada: "bg-[var(--vz-bg3)] text-[var(--vz-t1)]",
+  expirado: "bg-[var(--vz-bg3)] text-[var(--vz-t1)]",
+  encerrada: "bg-[var(--vz-bg3)] text-[var(--vz-t1)]",
+  agendado: "bg-[color-mix(in_srgb,var(--vz-info)_15%,transparent)] text-[var(--vz-info)]",
+  publicando: "bg-[color-mix(in_srgb,var(--vz-info)_15%,transparent)] text-[var(--vz-info)]",
+  erro: "bg-[color-mix(in_srgb,var(--vz-bad)_15%,transparent)] text-[var(--vz-bad)]",
+  vetado: "bg-[var(--vz-bg3)] text-[var(--vz-t1)]",
+  descartado: "bg-[var(--vz-bg3)] text-[var(--vz-t1)]",
 };
 const ROTULO_STATUS: Record<string, string> = { rascunho: "Em revisão", revisao: "Em revisão" };
 
@@ -159,7 +160,7 @@ export function StatusPill({ status, label }: { status: string; label?: string }
   const k = status.toLowerCase();
   const texto = label ?? ROTULO_STATUS[k] ?? status.charAt(0).toUpperCase() + status.slice(1);
   return (
-    <span className={`inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${TOM_STATUS[k] ?? "bg-slate-100 text-slate-700"}`}>
+    <span className={`inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${TOM_STATUS[k] ?? "bg-[var(--vz-bg3)] text-[var(--vz-t1)]"}`}>
       {texto}
     </span>
   );
@@ -177,18 +178,18 @@ export function StatCard({ label, value, detalhe, tom = "neutro", onClick, ativo
   onClick?: () => void;
   ativo?: boolean;
 }) {
-  const cor = tom === "bom" ? "text-emerald-700" : tom === "alerta" ? "text-amber-700" : "text-[#12201E]";
-  const borda = ativo ? "border-[#12201E] ring-1 ring-[#12201E]" : tom === "alerta" ? "border-amber-300" : "border-slate-200";
+  const cor = tom === "bom" ? "text-[var(--vz-ok)]" : tom === "alerta" ? "text-[var(--vz-warn)]" : "text-[var(--vz-t0)]";
+  const borda = ativo ? "border-[var(--vz-acc)] ring-1 ring-[var(--vz-acc)]" : tom === "alerta" ? "border-[color-mix(in_srgb,var(--vz-warn)_40%,transparent)]" : "border-[var(--vz-line)]";
   const corpo = (
     <>
-      <span className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500">{label}</span>
-      <span className={`mt-1 block text-3xl font-bold tabular-nums ${cor}`}>{value}</span>
-      {detalhe && <span className="mt-0.5 block text-xs text-slate-500">{detalhe}</span>}
+      <span className="block text-[13px] text-[var(--vz-t1)]">{label}</span>
+      <span className={`mt-1.5 block text-[30px] font-extrabold leading-none tracking-[-0.02em] tabular-nums ${cor}`}>{value}</span>
+      {detalhe && <span className="mt-1.5 block text-xs text-[var(--vz-t2)]">{detalhe}</span>}
     </>
   );
-  const cls = `block w-full rounded-2xl border bg-white p-4 text-left shadow-sm ${borda}`;
+  const cls = `block w-full rounded-[14px] border bg-[var(--vz-bg2)] px-[18px] py-4 text-left shadow-[var(--vz-shadow)] ${borda}`;
   return onClick ? (
-    <button type="button" onClick={onClick} aria-pressed={ativo} className={`${cls} transition hover:-translate-y-0.5 hover:shadow-md`}>{corpo}</button>
+    <button type="button" onClick={onClick} aria-pressed={ativo} className={`${cls} transition hover:-translate-y-0.5`}>{corpo}</button>
   ) : (
     <div className={cls}>{corpo}</div>
   );
@@ -197,34 +198,34 @@ export function StatCard({ label, value, detalhe, tom = "neutro", onClick, ativo
 /** Barra de filtros acima de listas. */
 export function FilterBar({ children, resumo }: { children: ReactNode; resumo?: ReactNode }) {
   return (
-    <div className="flex flex-wrap items-end gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+    <div className="flex flex-wrap items-end gap-3 rounded-[14px] border border-[var(--vz-line)] bg-[var(--vz-bg2)] p-4 shadow-[var(--vz-shadow)]">
       {children}
-      {resumo && <span className="ml-auto self-center text-xs text-slate-500">{resumo}</span>}
+      {resumo && <span className="ml-auto self-center text-xs text-[var(--vz-t1)]">{resumo}</span>}
     </div>
   );
 }
 
 export const campoClass =
-  "rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#12201E] focus:outline-none";
-export const rotuloClass = "flex flex-col gap-1 text-xs font-semibold text-slate-600";
+  "rounded-[9px] border border-[var(--vz-line2)] bg-[var(--vz-bg1)] px-3 py-2 text-sm text-[var(--vz-t0)] focus:border-[var(--vz-acc)] focus:outline-none";
+export const rotuloClass = "flex flex-col gap-1 text-xs font-semibold text-[var(--vz-t1)]";
 
 export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-10 text-center">
-      <p className="font-semibold text-[#12201E]">{title}</p>
-      {children && <div className="mt-1 text-sm text-slate-500">{children}</div>}
+    <div className="rounded-[14px] border border-dashed border-[var(--vz-line2)] bg-[var(--vz-bg2)] px-6 py-10 text-center">
+      <p className="font-semibold text-[var(--vz-t0)]">{title}</p>
+      {children && <div className="mt-1 text-sm text-[var(--vz-t1)]">{children}</div>}
     </div>
   );
 }
 
 export function ErrorBanner({ children }: { children: ReactNode }) {
-  return <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{children}</p>;
+  return <p role="alert" className="rounded-xl bg-[color-mix(in_srgb,var(--vz-bad)_12%,transparent)] p-3 text-sm font-semibold text-[var(--vz-bad)]">{children}</p>;
 }
 
 /** Mensagem de retorno de uma ação (salvo, erro). */
 export function Aviso({ tipo = "ok", children }: { tipo?: "ok" | "erro"; children: ReactNode }) {
   return (
-    <p role="status" className={`rounded-lg px-3 py-2 text-sm ${tipo === "ok" ? "bg-emerald-50 text-emerald-800" : "bg-red-50 text-red-700"}`}>
+    <p role="status" className={`rounded-lg px-3 py-2 text-sm font-semibold ${tipo === "ok" ? "bg-[color-mix(in_srgb,var(--vz-ok)_12%,transparent)] text-[var(--vz-ok)]" : "bg-[color-mix(in_srgb,var(--vz-bad)_12%,transparent)] text-[var(--vz-bad)]"}`}>
       {children}
     </p>
   );
@@ -241,7 +242,7 @@ export function Tabs<T extends string>({ value, onChange, items }: {
       {items.map((it) => (
         <button key={it.value} role="tab" aria-selected={value === it.value} type="button" onClick={() => onChange(it.value)} className={tabPillClass(value === it.value)}>
           {it.label}
-          {typeof it.count === "number" && <span className="ml-1.5 rounded-full bg-slate-200 px-1.5 text-[10px] font-bold text-slate-700">{it.count}</span>}
+          {typeof it.count === "number" && <span className="ml-1.5 rounded-full bg-[var(--vz-bg3)] px-1.5 text-[10px] font-bold text-[var(--vz-t1)]">{it.count}</span>}
         </button>
       ))}
     </div>
@@ -251,7 +252,7 @@ export function Tabs<T extends string>({ value, onChange, items }: {
 /** Barra fixa no rodapé para salvar formulários longos. */
 export function SaveBar({ children, aviso }: { children: ReactNode; aviso?: ReactNode }) {
   return (
-    <div className="sticky bottom-0 z-10 -mx-1 flex flex-wrap items-center justify-end gap-3 border-t border-slate-200 bg-[#F4F7FB]/95 px-1 py-3 backdrop-blur">
+    <div className="sticky bottom-0 z-10 -mx-1 flex flex-wrap items-center justify-end gap-3 border-t border-[var(--vz-line)] bg-[color-mix(in_srgb,var(--vz-bg0)_95%,transparent)] px-1 py-3 backdrop-blur">
       {aviso && <div className="mr-auto">{aviso}</div>}
       {children}
     </div>
@@ -267,11 +268,11 @@ export function primaryBtnClass() {
 }
 
 export function tabPillsWrapClass() {
-  return "flex flex-wrap gap-1 rounded-full bg-slate-100/80 p-1 text-sm";
+  return "flex flex-wrap gap-1 rounded-[11px] border border-[var(--vz-line)] bg-[var(--vz-bg1)] p-1 text-[13px]";
 }
 
 export function tabPillClass(active: boolean) {
   return active
-    ? "rounded-full bg-white px-3.5 py-1.5 font-semibold text-[#12201E] shadow-sm"
-    : "rounded-full px-3.5 py-1.5 text-slate-600 transition hover:text-[#12201E]";
+    ? "rounded-lg bg-[var(--vz-bg3)] px-3.5 py-1.5 font-semibold text-[var(--vz-t0)]"
+    : "rounded-lg px-3.5 py-1.5 font-semibold text-[var(--vz-t1)] transition hover:text-[var(--vz-t0)]";
 }

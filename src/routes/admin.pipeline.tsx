@@ -4,6 +4,7 @@ import {
   Volume2, VolumeX, Maximize2, Minimize2, Play, Radio, FileBarChart2, X, Sun, Moon, Download, CheckCheck, Clock3, CircleDollarSign, Activity, Users,
 } from "lucide-react";
 import { getExternalBrowser } from "@/lib/external-supabase-browser";
+import { useTemaAdmin } from "@/lib/admin-tema";
 import { AGENDA_076, horaBrtAgora, type JobCron } from "@/lib/pipeline-agenda";
 import { situacao, type Assinatura } from "@/lib/custos";
 import {
@@ -33,8 +34,6 @@ const suave = (cor: string, pct: number) => `color-mix(in srgb, ${cor} ${pct}%, 
 const PARANA_D = "m 397.01257,499.66114 -5.24,-0.03 -0.33,0.44 -1.74,0.24 -0.76,-0.07 -0.11,-0.39 -1.57,0.57 -1.35,1.43 -3.35,2.13 -1.44,-0.16 -1.23,-0.62 -3.13,-2.6 -1.03,-0.39 -0.76,-0.01 -2.84,0.73 -2.33,0.17 -0.81,-0.03 -1.42,-0.76 -1.11,0.14 -1.53,0.65 -0.59,1.47 -0.73,0.87 -1.87,0.98 -3.57,-0.41 -2,1.15 -0.72,0.77 -0.69,1.59 0.85,2.99 -0.87,0.86 -0.92,0.02 -0.75,0.38 -0.17,0.49 -1.33,-1.89 -4.25,0.13 -3.76,-0.43 -1.58,-1.18 -0.16,-0.41 -1.03,-0.63 -4.26,-0.36 -5.29,-1.68 -2.34,0.57 -2.69,-0.03 -2.02,-1.41 -0.32,-0.51 -1.06,-0.24 -0.53,-0.01 -0.71,0.37 -3.63,-0.02 0,0 -0.22,-1.21 -2.53,-4.18 0.02,-2.59 -0.99,-2.88 -3.42,-2.37 -1.09,1.13 -2.12,-0.11 -1.1,0.43 -1.07,0.9 -1.46,-1.08 -0.82,0.06 -0.28,-2.2 0.66,-1.57 1.07,-1.27 1.22,-2.18 0.06,-0.34 -0.49,-0.75 0.02,-1.24 0.9,-3.64 1.26,-3.02 -0.25,-2.3 1.28,-2.38 -0.21,-1.02 -0.84,-0.88 -0.31,-1.6 0.66,-1.06 0.79,-0.54 0,0 2.38,-1.56 0.36,-0.82 1.57,-7.92 0.33,-0.35 1.11,-0.32 1.66,-1.01 0.67,-0.68 1.45,-3.56 -0.02,-1.15 0.93,-2.33 1.11,-0.82 5.41,-2.27 0,0 3.26,-2.29 3.83,0.65 4.01,-0.11 3.27,0.29 1.21,-0.62 0.35,-0.6 0.73,-0.37 1.17,0.29 1.48,0.78 2.52,0.46 2.64,1.09 1.31,0.13 1.07,-0.54 2.58,-0.01 0.78,1 1.75,0.84 3.51,0.8 0.63,0.51 0.71,1.32 1.73,0.07 0.42,-0.34 1.65,0.15 0.66,0.54 5.31,0.13 2.97,-0.85 1.13,1.55 3.59,2.83 0.89,1.76 0.01,2.74 -0.39,0.58 -0.16,0.81 0.38,1.84 1.3,1.51 -0.08,1.76 -0.36,0.56 1.49,3 1.21,1.15 0.67,0.28 0.5,0.68 -0.05,0.89 0.92,1.97 0.6,0.29 0.25,0.44 -0.25,1.05 -1.27,2.13 0.32,2.04 0.6,0.38 1.01,0.21 2.38,-0.12 3.42,-0.53 0.5,0.39 1.58,-0.19 1.59,0.13 1.61,1.26 -0.14,0.41 -0.89,0.65 -0.69,3.3 0.35,0.78 1.07,0.53 0.65,-0.85 1.1,-2.76 0.76,-0.17 2.14,0.58 -0.4,1.95 0.73,3.3 1.42,0.58 0.16,1.32 0,0 -1.35,1.02 -0.61,1.48 -0.55,-0.12 0.27,-1.94 1.44,-0.95 -1.41,0.28 -0.89,0.49 -0.87,-0.02 -0.34,-0.39 -0.57,-0.17 -0.54,0.37 -0.28,0.93 0.52,0.8 -0.73,0.96 -0.3,0.1 -2.48,-0.53 -0.79,-0.54 -0.45,0.12 -0.18,0.9 0.34,0.37 1.61,0.56 1.4,-0.25 2.13,0.6 0.27,0.48 -0.97,0.68 -1.54,2.78 -1.24,0.77 -2.42,0.57 -0.2,0.45 2.95,-0.2 0.15,1.19 z";
 
 const ESTILOS = `
-.vzp[data-tema="escuro"]{--vz-bg0:#0A0B0F;--vz-bg1:#0D0F15;--vz-bg2:#12141C;--vz-bg3:#1A1D27;--vz-line:rgba(255,255,255,.07);--vz-line2:rgba(255,255,255,.13);--vz-t0:#F3F4F8;--vz-t1:#9AA1B2;--vz-t2:#7C8396;--vz-mute:#3A3F4E;--vz-acc:#E29F65;--vz-acc2:#F2B98A;--vz-on-acc:#0A0B0F;--vz-ok:#33D493;--vz-warn:#EBCB5A;--vz-bad:#F76D7D;--vz-info:#56A8FF;--vz-shadow:0 18px 40px -22px rgba(0,0,0,.7);--vz-mapa:#1A1D27}
-.vzp[data-tema="claro"]{--vz-bg0:#EEF0F4;--vz-bg1:#F6F7FA;--vz-bg2:#FFFFFF;--vz-bg3:#E9ECF2;--vz-line:rgba(17,20,32,.09);--vz-line2:rgba(17,20,32,.16);--vz-t0:#171A23;--vz-t1:#5A6173;--vz-t2:#646B7E;--vz-mute:#D3D7E0;--vz-acc:#B5642A;--vz-acc2:#9A5A26;--vz-on-acc:#FFFFFF;--vz-ok:#18795A;--vz-warn:#8A5F10;--vz-bad:#B23E36;--vz-info:#2F6FC0;--vz-shadow:0 14px 34px -18px rgba(20,24,40,.22);--vz-mapa:#E9ECF2}
 .vzp{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:14px;background:var(--vz-bg0);color:var(--vz-t0);transition:background .25s,color .25s}
 .vzp h1,.vzp h2,.vzp h3{font-family:"Plus Jakarta Sans",system-ui,sans-serif;margin:0}
 .vz-mono{font-family:"JetBrains Mono",ui-monospace,monospace}
@@ -111,7 +110,6 @@ function PipelineAoVivo() {
   const [agora, setAgora] = useState(() => Date.now());
   const [replay, setReplay] = useState<Replay | null>(null);
   const [som, setSom] = useState(false);
-  const [tema, setTema] = useState<"escuro" | "claro">("escuro");
   const [tv, setTv] = useState(false);
   const [cursorOculto, setCursorOculto] = useState(false);
   const [vinheta, setVinheta] = useState<{ nome: string; desde: number } | null>(null);
@@ -125,7 +123,6 @@ function PipelineAoVivo() {
 
   useEffect(() => {
     setSom(lerPref("vz-pipeline-som") === "1");
-    if (lerPref("vz-pipeline-tema") === "claro") setTema("claro");
   }, []);
   useEffect(() => { const i = setInterval(() => setAgora(Date.now()), 1000); return () => clearInterval(i); }, []);
 
@@ -287,11 +284,8 @@ function PipelineAoVivo() {
     gravarPref("vz-pipeline-som", novo ? "1" : "0");
     if (novo) { try { audio.current ??= new AudioContext(); tocarPlim(audio.current); } catch { /* sem áudio */ } }
   };
-  const alternarTema = () => {
-    const novo = tema === "escuro" ? "claro" : "escuro";
-    setTema(novo);
-    gravarPref("vz-pipeline-tema", novo);
-  };
+  // Tema do painel inteiro (o mesmo botão do menu lateral).
+  const { tema, alternar: alternarTema } = useTemaAdmin();
 
   const alternarTv = async () => {
     if (!tv) {

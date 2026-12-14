@@ -262,7 +262,7 @@ export function FichaFonte({ fonteId, onClose }: { fonteId: string; onClose: () 
                 <div className="h-56 rounded-xl border border-slate-200 bg-white p-2">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={serie} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(127,135,155,.22)" />
                       <XAxis dataKey="rotulo" tick={{ fontSize: 10 }} interval={2} />
                       <YAxis allowDecimals={false} tick={{ fontSize: 10 }} />
                       <Tooltip />
@@ -276,7 +276,7 @@ export function FichaFonte({ fonteId, onClose }: { fonteId: string; onClose: () 
                       <Bar
                         dataKey="publicadas"
                         name="Publicadas"
-                        fill="#12201E"
+                        fill="#E29F65"
                         radius={[2, 2, 0, 0]}
                       />
                     </BarChart>

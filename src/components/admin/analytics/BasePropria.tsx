@@ -27,17 +27,18 @@ type ArtigoRow = {
   categoria: { nome: string } | { nome: string }[] | null;
 };
 
-// Paleta dos gráficos: cores da marca, nomeadas, em vez de hex soltos.
+// Paleta dos gráficos: tons médios que leem no tema escuro e no claro do painel
+// (o Recharts não aceita variável CSS nos atributos do SVG).
 const PALETA = {
-  tinta: "#12201E",
-  verde: "#1E5B45",
+  tinta: "#8C95AB",
+  verde: "#2FA87A",
   laranja: "#E29F65",
-  azul: "#1B5E9A",
+  azul: "#3B82D6",
   ardosia: "#64748B",
 } as const;
 // Ordem das fatias da pizza de origem (repete se houver mais categorias).
 const CORES = [PALETA.tinta, PALETA.laranja, PALETA.verde, PALETA.azul, PALETA.ardosia];
-const GRADE = "#E2E8F0";
+const GRADE = "rgba(127,135,155,.22)";
 const PERIODOS = [
   { label: "Hoje", dias: 1 },
   { label: "Últimos 7 dias", dias: 7 },

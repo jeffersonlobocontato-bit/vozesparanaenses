@@ -41,7 +41,7 @@ export const Route = createFileRoute("/admin/analytics")({
 
 // Cores dos gráficos (validadas: faixa de luminosidade, croma e contraste;
 // a 2ª série vai tracejada porque a separação para daltonismo é limítrofe).
-const COR = { atual: "#C97A3A", anterior: "#1F8A70", grade: "#E2E8F0", eixo: "#64748B" } as const;
+const COR = { atual: "#C97A3A", anterior: "#1F8A70", grade: "rgba(127,135,155,.22)", eixo: "#64748B" } as const;
 
 const ICONE: Record<Aba, typeof Activity> = {
   visao: Gauge, "tempo-real": Activity, aquisicao: Target, publico: Users, conteudo: FileText,

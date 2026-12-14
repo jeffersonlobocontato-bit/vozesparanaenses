@@ -1,11 +1,13 @@
 import { createFileRoute, Outlet, Link, useNavigate, useLocation } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Wallet, Home, Inbox, NotebookPen, Columns3, Radio, Map as MapIcon, Bot, BookOpen, Megaphone, UserRound, Newspaper, BarChart3, Info, ExternalLink, KeyRound, LogOut, LayoutDashboard, Instagram, Activity, MessageSquareText, MapPinned, Users, Eye } from "lucide-react";
+import { Sun, Moon, Wallet, Home, Inbox, NotebookPen, Columns3, Radio, Map as MapIcon, Bot, BookOpen, Megaphone, UserRound, Newspaper, BarChart3, Info, ExternalLink, KeyRound, LogOut, LayoutDashboard, Instagram, Activity, MessageSquareText, MapPinned, Users, Eye } from "lucide-react";
 import { getExternalBrowser } from "@/lib/external-supabase-browser";
 import { Logo } from "@/components/Logo";
 import { situacao, type Assinatura } from "@/lib/custos";
 import { marcarNavegadorDaEquipe } from "@/lib/cookie-consent";
 import { podeAbrir, type Papel } from "@/lib/papeis";
+import { TemaAdminProvider, useTemaAdmin } from "@/lib/admin-tema";
+import temaCss from "@/styles/admin-tema.css?raw";
 
 export const Route = createFileRoute("/admin")({
   ssr: false,
@@ -81,20 +83,27 @@ function AdminLayout() {
   if (state !== "ok" || !papel) return null;
   if (!podeAbrir(papel, loc.pathname)) return null;
 
+  const sair = async () => { const sb = await getExternalBrowser(); await sb.auth.signOut(); nav({ to: "/admin/login", replace: true }); };
   return (
-    <div className="min-h-screen bg-[#F4F7FB] md:flex">
-      <AdminSidebar email={email} papel={papel} onSair={async () => { const sb = await getExternalBrowser(); await sb.auth.signOut(); nav({ to: "/admin/login", replace: true }); }} />
-      <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 md:py-8 lg:px-10">
-        <div className="mx-auto max-w-6xl">
-          {papel === "viewer" && (
-            <p className="mb-4 flex items-center gap-2 rounded-lg bg-slate-100 px-3 py-2 text-xs text-slate-600">
-              <Eye className="h-3.5 w-3.5" /> Acesso de consulta: você vê os painéis e números, mas não altera nada.
-            </p>
-          )}
-          <Outlet />
+    <TemaAdminProvider>
+      {(tema) => (
+        <div className="vz-admin md:flex" data-tema={tema}>
+          <style>{temaCss}</style>
+          <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" />
+          <AdminSidebar email={email} papel={papel} onSair={sair} />
+          <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 md:py-8 lg:px-8">
+            <div className="mx-auto max-w-[1680px]">
+              {papel === "viewer" && (
+                <p className="mb-4 flex items-center gap-2 rounded-lg px-3 py-2 text-xs" style={{ background: "var(--vz-bg3)", color: "var(--vz-t1)" }}>
+                  <Eye className="h-3.5 w-3.5" /> Acesso de consulta: você vê os painéis e números, mas não altera nada.
+                </p>
+              )}
+              <Outlet />
+            </div>
+          </main>
         </div>
-      </main>
-    </div>
+      )}
+    </TemaAdminProvider>
   );
 }
 
@@ -178,23 +187,23 @@ function AdminSidebar({ email, papel, onSair }: { email: string | null; papel: P
     return () => { alive = false; clearInterval(t); };
   }, [loc.pathname]);
 
+  const { tema, alternar } = useTemaAdmin();
+  const inicial = (email ?? "?").slice(0, 2).toUpperCase();
   return (
-    <aside className="sticky top-0 z-30 border-b border-slate-200/70 bg-white md:h-screen md:w-60 md:shrink-0 md:border-b-0 md:border-r">
+    <aside className="sticky top-0 z-30 md:h-screen md:w-[248px] md:shrink-0" style={{ background: "var(--vz-bg1)", borderRight: "1px solid var(--vz-line)", borderBottom: "1px solid var(--vz-line)" }}>
       <div className="flex h-full flex-col">
         <div className="flex items-center justify-between gap-2 px-4 py-3 md:py-5">
-          <div className="rounded-lg bg-[#12201E] px-2 py-1.5">
-            <Logo size="sm" variant="white" withLink={false} />
-          </div>
+          <Logo size="sm" variant={tema === "escuro" ? "white" : "blue"} withLink={false} />
           <a href="/" target="_blank" rel="noreferrer" title="Abrir o site (modo editor)"
-            className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs text-slate-500 hover:text-[#12201E]">
+            className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs" style={{ color: "var(--vz-t1)" }}>
             <Home className="h-3.5 w-3.5" /> Site <ExternalLink className="h-3 w-3" />
           </a>
         </div>
 
-        <nav className="flex gap-4 overflow-x-auto px-3 pb-3 text-sm md:flex-1 md:flex-col md:gap-5 md:overflow-y-auto md:pb-6">
+        <nav className="flex gap-4 overflow-x-auto px-3 pb-3 text-sm md:flex-1 md:flex-col md:gap-4 md:overflow-y-auto md:pb-6">
           {grupos.map((g) => (
-            <div key={g.titulo} className="flex shrink-0 gap-1 md:flex-col">
-              <p className="hidden px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400 md:block">{g.titulo}</p>
+            <div key={g.titulo} className="flex shrink-0 gap-1 md:flex-col md:gap-0.5">
+              <p className="hidden px-2.5 pb-1 text-[11px] font-semibold uppercase tracking-[0.08em] md:block" style={{ color: "var(--vz-t2)" }}>{g.titulo}</p>
               {g.itens.map((it) => {
                 const n = it.badge ? badges[it.badge] : 0;
                 const Icon = it.icon;
@@ -203,33 +212,44 @@ function AdminSidebar({ email, papel, onSair }: { email: string | null; papel: P
                     key={it.to}
                     to={it.to}
                     activeOptions={it.exact ? { exact: true } : undefined}
-                    className="flex items-center gap-2.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-slate-600 transition hover:bg-slate-50 hover:text-[#12201E] [&.active]:bg-[#12201E] [&.active]:font-semibold [&.active]:text-white"
+                    className="vz-nav flex items-center gap-3 whitespace-nowrap rounded-[9px] px-2.5 py-2 font-semibold transition"
                   >
-                    <Icon className="h-4 w-4 shrink-0" />
+                    <Icon className="h-[18px] w-[18px] shrink-0" />
                     <span className="flex-1">{it.label}</span>
                     {n > 0 && (
-                      <span className="rounded-full bg-[#E29F65] px-1.5 text-[10px] font-bold tabular-nums text-white">{n}</span>
+                      <span className="rounded-full px-[7px] py-px text-[11px] font-bold tabular-nums" style={{ background: "color-mix(in srgb, var(--vz-warn) 15%, transparent)", color: "var(--vz-warn)" }}>{n}</span>
                     )}
                   </Link>
                 );
               })}
             </div>
           ))}
-          <button onClick={onSair} className="flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-slate-600 md:hidden">
+          <button type="button" onClick={alternar} className="flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 font-semibold md:hidden" style={{ color: "var(--vz-t1)" }}>
+            {tema === "escuro" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />} {tema === "escuro" ? "Fundo claro" : "Fundo escuro"}
+          </button>
+          <button onClick={onSair} className="flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 md:hidden" style={{ color: "var(--vz-t1)" }}>
             <LogOut className="h-4 w-4" /> Sair
           </button>
         </nav>
 
-        <div className="hidden border-t border-slate-100 p-3 text-xs md:block">
-          <div className="mb-2 flex items-center gap-2 px-1 text-slate-500">
-            <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-500" />
-            <span className="truncate">{email}</span>
+        <div className="hidden flex-col gap-2 p-3 text-xs md:flex" style={{ borderTop: "1px solid var(--vz-line)" }}>
+          <button type="button" onClick={alternar} aria-pressed={tema === "claro"}
+            className="inline-flex min-h-[36px] items-center justify-center gap-2 rounded-[9px] px-2 text-[13px] font-semibold"
+            style={{ background: "var(--vz-bg2)", border: "1px solid var(--vz-line)", color: "var(--vz-t0)" }}>
+            {tema === "escuro" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}{tema === "escuro" ? "Fundo claro" : "Fundo escuro"}
+          </button>
+          <div className="flex items-center gap-2.5 rounded-xl p-2.5" style={{ background: "var(--vz-bg2)", border: "1px solid var(--vz-line)" }}>
+            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-[11px] font-extrabold" style={{ background: "var(--vz-acc)", color: "var(--vz-on-acc)" }}>{inicial}</span>
+            <div className="flex min-w-0 flex-col leading-tight">
+              <span className="truncate font-bold" style={{ color: "var(--vz-t0)" }}>{email}</span>
+              <span style={{ color: "var(--vz-t1)" }}>{papel === "admin" ? "Administrador" : papel === "editor" ? "Editor" : "Consulta"}</span>
+            </div>
           </div>
           <div className="flex gap-2">
-            <Link to="/admin/senha" className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg border border-slate-200 px-2 py-1.5 text-slate-700 hover:border-[#12201E]">
+            <Link to="/admin/senha" className="inline-flex flex-1 items-center justify-center gap-1 rounded-[9px] px-2 py-1.5 font-semibold" style={{ border: "1px solid var(--vz-line2)", color: "var(--vz-t0)" }}>
               <KeyRound className="h-3.5 w-3.5" /> Senha
             </Link>
-            <button onClick={onSair} className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg bg-[#12201E] px-2 py-1.5 font-semibold text-white hover:bg-[#0d2f52]">
+            <button onClick={onSair} className="inline-flex flex-1 items-center justify-center gap-1 rounded-[9px] px-2 py-1.5 font-semibold" style={{ border: "1px solid var(--vz-line2)", color: "var(--vz-t0)" }}>
               <LogOut className="h-3.5 w-3.5" /> Sair
             </button>
           </div>

@@ -1,0 +1,133 @@
+/*
+ * Identidade do painel admin (dez/2026): estrutura do template Vela —
+ * superfícies em camadas, linhas finas translúcidas, três tons de texto, cor
+ * de estado com versão suave — com o laranja da Vozes como acento.
+ *
+ * Tudo fica preso a .vz-admin (raiz do layout /admin): o site público não muda.
+ * Em vez de reescrever cada página, este arquivo troca as variáveis de cor do
+ * Tailwind (slate, emerald, amber…) e as poucas cores fixas do admin
+ * (#12201E, #B5651D…) pelos tokens do tema. Página nova: use o kit de
+ * src/components/admin/ui.tsx ou as variáveis --vz-* direto.
+ */
+
+.vz-admin[data-tema="escuro"],
+.vzp[data-tema="escuro"] {
+  color-scheme: dark;
+  --vz-bg0: #0A0B0F; --vz-bg1: #0D0F15; --vz-bg2: #12141C; --vz-bg3: #1A1D27;
+  --vz-line: rgba(255, 255, 255, .07); --vz-line2: rgba(255, 255, 255, .13);
+  --vz-t0: #F3F4F8; --vz-t1: #9AA1B2; --vz-t2: #7C8396; --vz-mute: #3A3F4E;
+  --vz-acc: #E29F65; --vz-acc2: #F2B98A; --vz-on-acc: #0A0B0F;
+  --vz-ok: #33D493; --vz-warn: #EBCB5A; --vz-bad: #F76D7D; --vz-info: #56A8FF;
+  --vz-shadow: 0 18px 40px -22px rgba(0, 0, 0, .7); --vz-mapa: #1A1D27;
+}
+.vz-admin[data-tema="claro"],
+.vzp[data-tema="claro"] {
+  color-scheme: light;
+  --vz-bg0: #EEF0F4; --vz-bg1: #F6F7FA; --vz-bg2: #FFFFFF; --vz-bg3: #E9ECF2;
+  --vz-line: rgba(17, 20, 32, .09); --vz-line2: rgba(17, 20, 32, .16);
+  --vz-t0: #171A23; --vz-t1: #5A6173; --vz-t2: #646B7E; --vz-mute: #D3D7E0;
+  --vz-acc: #B5642A; --vz-acc2: #9A5A26; --vz-on-acc: #FFFFFF;
+  --vz-ok: #18795A; --vz-warn: #8A5F10; --vz-bad: #B23E36; --vz-info: #2F6FC0;
+  --vz-shadow: 0 14px 34px -18px rgba(20, 24, 40, .22); --vz-mapa: #E9ECF2;
+}
+
+.vz-admin {
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  background: var(--vz-bg0);
+  color: var(--vz-t0);
+  min-height: 100vh;
+  transition: background .25s, color .25s;
+  /* shadcn */
+  --background: var(--vz-bg0); --foreground: var(--vz-t0);
+  --card: var(--vz-bg2); --card-foreground: var(--vz-t0);
+  --popover: var(--vz-bg2); --popover-foreground: var(--vz-t0);
+  --muted: var(--vz-bg3); --muted-foreground: var(--vz-t1);
+  --accent: var(--vz-bg3); --accent-foreground: var(--vz-t0);
+  --primary: var(--vz-acc); --primary-foreground: var(--vz-on-acc);
+  --border: var(--vz-line2); --input: var(--vz-line2); --ring: var(--vz-acc);
+}
+.vz-admin h1, .vz-admin h2, .vz-admin h3 { font-family: "Plus Jakarta Sans", system-ui, sans-serif; }
+
+/* ---------- escuro: escala neutra e cores de estado do Tailwind ---------- */
+.vz-admin[data-tema="escuro"] {
+  --color-white: var(--vz-bg2);
+  --color-slate-50: #161922; --color-slate-100: #1A1D27; --color-slate-200: #262A36; --color-slate-300: #323745;
+  --color-slate-400: #7C8396; --color-slate-500: #9AA1B2; --color-slate-600: #A9AFBE; --color-slate-700: #C3C8D4;
+  --color-slate-800: #E1E4EB; --color-slate-900: #F3F4F8;
+  --color-emerald-50: rgba(51, 212, 147, .08); --color-emerald-100: rgba(51, 212, 147, .14); --color-emerald-200: rgba(51, 212, 147, .3);
+  --color-emerald-500: #33D493; --color-emerald-600: #33D493; --color-emerald-700: #33D493; --color-emerald-800: #33D493; --color-emerald-900: #33D493;
+  --color-green-700: #33D493;
+  --color-teal-100: rgba(45, 212, 191, .14); --color-teal-600: #2DD4BF;
+  --color-amber-50: rgba(235, 203, 90, .08); --color-amber-100: rgba(235, 203, 90, .14); --color-amber-300: rgba(235, 203, 90, .4);
+  --color-amber-600: #EBCB5A; --color-amber-700: #EBCB5A; --color-amber-800: #EBCB5A;
+  --color-orange-50: rgba(226, 159, 101, .1); --color-orange-300: rgba(226, 159, 101, .4); --color-orange-800: #E29F65;
+  --color-red-50: rgba(247, 109, 125, .1); --color-red-200: rgba(247, 109, 125, .3); --color-red-300: rgba(247, 109, 125, .4);
+  --color-red-600: #F76D7D; --color-red-700: #F76D7D; --color-red-800: #F76D7D;
+  --color-rose-100: rgba(247, 109, 125, .14); --color-rose-700: #F76D7D; --color-rose-800: #F76D7D;
+  --color-sky-100: rgba(86, 168, 255, .14); --color-sky-800: #56A8FF;
+}
+/* Botão "sucesso" verde-claro no escuro: texto escuro para ler. */
+.vz-admin[data-tema="escuro"] .bg-emerald-700,
+.vz-admin[data-tema="escuro"] .bg-emerald-700 .text-white,
+.vz-admin[data-tema="escuro"] .bg-emerald-700.text-white { color: #0A0B0F; }
+
+/* ---------- claro: neutros do Vela (os tons de estado do Tailwind já servem) ---------- */
+.vz-admin[data-tema="claro"] {
+  --color-white: #FFFFFF;
+  --color-slate-50: #F6F7FA; --color-slate-100: #EEF0F4; --color-slate-200: #E3E6EC; --color-slate-300: #D3D7E0;
+  --color-slate-400: #8A91A3; --color-slate-500: #5A6173; --color-slate-600: #4B5263; --color-slate-700: #343A48;
+  --color-slate-800: #222632; --color-slate-900: #171A23;
+}
+
+/* text-white de verdade (botões e selos coloridos), mesmo com --color-white trocado */
+.vz-admin .text-white { color: #FFFFFF; }
+.vz-admin .text-white\/80 { color: rgba(255, 255, 255, .8); }
+
+/* ---------- cores fixas antigas do admin → tokens ---------- */
+.vz-admin .text-\[\#12201E\] { color: var(--vz-t0); }
+.vz-admin .hover\:text-\[\#12201E\]:hover { color: var(--vz-t0); }
+.vz-admin .text-\[\#B5651D\] { color: var(--vz-acc); }
+.vz-admin .text-\[\#E29F65\] { color: var(--vz-acc); }
+.vz-admin .text-\[\#1F6B57\] { color: var(--vz-ok); }
+.vz-admin .text-\[\#0B6E8F\] { color: var(--vz-info); }
+.vz-admin .outline-\[\#0B6E8F\] { outline-color: var(--vz-info); }
+
+.vz-admin .bg-\[\#12201E\],
+.vz-admin .bg-\[\#12201E\].text-white,
+.vz-admin .bg-\[\#12201E\] .text-white { background-color: var(--vz-acc); color: var(--vz-on-acc); }
+.vz-admin .bg-\[\#12201E\] .text-white { background-color: transparent; }
+.vz-admin .bg-\[\#12201E\]\/80 { background-color: color-mix(in srgb, var(--vz-acc) 80%, transparent); color: var(--vz-on-acc); }
+.vz-admin .bg-\[\#1e3531\], .vz-admin .hover\:bg-\[\#1e3531\]:hover,
+.vz-admin .hover\:bg-\[\#0d2f52\]:hover { background-color: var(--vz-acc2); }
+.vz-admin .bg-\[\#0d2f52\] { background-color: var(--vz-acc2); }
+.vz-admin .bg-\[\#F4F7FB\] { background-color: var(--vz-bg0); }
+.vz-admin .bg-\[\#F4F7FB\]\/95 { background-color: color-mix(in srgb, var(--vz-bg0) 95%, transparent); }
+.vz-admin .bg-\[\#F6F7F5\] { background-color: var(--vz-bg1); }
+
+.vz-admin .border-\[\#12201E\],
+.vz-admin .hover\:border-\[\#12201E\]:hover,
+.vz-admin .focus\:border-\[\#12201E\]:focus { border-color: var(--vz-acc); }
+.vz-admin .ring-\[\#12201E\] { --tw-ring-color: var(--vz-acc); }
+.vz-admin .focus-visible\:outline-\[\#12201E\]:focus-visible { outline-color: var(--vz-acc); }
+
+.vz-admin .bg-\[\#E29F65\] { background-color: var(--vz-acc); }
+.vz-admin .border-\[\#E29F65\] { border-color: var(--vz-acc); }
+.vz-admin .bg-\[\#E29F65\]\/10 { background-color: color-mix(in srgb, var(--vz-acc) 10%, transparent); }
+.vz-admin .bg-\[\#E29F65\]\/15 { background-color: color-mix(in srgb, var(--vz-acc) 15%, transparent); }
+.vz-admin .bg-\[\#E29F65\]\/20 { background-color: color-mix(in srgb, var(--vz-acc) 20%, transparent); }
+.vz-admin .border-\[\#E29F65\]\/40 { border-color: color-mix(in srgb, var(--vz-acc) 40%, transparent); }
+
+/* campos de formulário sem classe (inputs nativos) acompanham o tema */
+.vz-admin input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+.vz-admin select,
+.vz-admin textarea { color: var(--vz-t0); }
+.vz-admin ::placeholder { color: var(--vz-t2); }
+.vz-admin input[type="checkbox"], .vz-admin input[type="radio"] { accent-color: var(--vz-acc); }
+.vz-admin .bg-\[\#E29F65\].text-white,
+.vz-admin .bg-\[\#E29F65\] .text-white { color: var(--vz-on-acc); }
+
+/* menu lateral */
+.vz-admin .vz-nav { color: var(--vz-t1); }
+.vz-admin .vz-nav:hover { background: var(--vz-bg3); color: var(--vz-t0); }
+.vz-admin .vz-nav.active { background: color-mix(in srgb, var(--vz-acc) 15%, transparent); color: var(--vz-acc); }
