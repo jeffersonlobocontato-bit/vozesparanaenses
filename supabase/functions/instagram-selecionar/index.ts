@@ -286,8 +286,13 @@ Deno.serve(comContextoIA("instagram-selecionar", async (req) => {
     };
   }
 
-  // 1. Avulsos
-  for (const a of avulsos) {
+  // 1. Avulsos — no máximo MAX_AVULSOS_RODADA cards renderizados por rodada.
+  // Em 14/12/2026 a fila acumulou 7 avulsos depois de um dia parado e a
+  // função morria com WORKER_RESOURCE_LIMIT (Satori + resvg + fotos) sem
+  // gravar nada — e repetia a mesma tentativa a cada 30 min. Os que ficam de
+  // fora não são marcados como usados: voltam a concorrer na rodada seguinte.
+  const MAX_AVULSOS_RODADA = 2;
+  for (const a of avulsos.slice(0, MAX_AVULSOS_RODADA)) {
     if (!dentro()) { resultado.push({ id: a.materia.id, pulado: "sem tempo neste ciclo" }); continue; }
     const quando = horarios.get(a.materia.id);
     if (!quando) { resultado.push({ id: a.materia.id, pulado: "fora da janela de hoje" }); continue; }
