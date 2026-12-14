@@ -43,15 +43,31 @@ jobs:
     timeout-minutes: 5
     outputs:
       feito: ${{ steps.ja.outputs.feito }}
+      dia: ${{ steps.dia.outputs.dia }}
     steps:
       - uses: actions/checkout@v4
         with:
           sparse-checkout: reels/scripts
+      # A agenda do GitHub tem atrasado horas: em dez/2026 o horário das 17h40
+      # passou a disparar só às 6h-7h do dia seguinte, e o roteiro procurava os
+      # posts do dia novo (ainda vazio). Na agenda, antes do meio-dia de
+      # Brasília, o Reels é o do dia anterior.
+      - id: dia
+        name: Dia do Reels
+        env:
+          DATA: ${{ github.event.inputs.data }}
+        run: |
+          if [ -n "$DATA" ]; then dia="$DATA"
+          elif [ "${{ github.event_name }}" = "schedule" ] && [ "$(TZ=America/Sao_Paulo date +%-H)" -lt 12 ]; then
+            dia="$(TZ=America/Sao_Paulo date -d 'yesterday' +%F)"
+          else dia="$(TZ=America/Sao_Paulo date +%F)"; fi
+          echo "Reels do dia $dia"
+          echo "dia=$dia" >> "$GITHUB_OUTPUT"
       - id: ja
-        name: Reels de hoje já saiu?
+        name: Reels do dia já saiu?
         env:
           ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
-        run: node reels/scripts/ja-publicado.mjs ${{ github.event.inputs.data }}
+        run: node reels/scripts/ja-publicado.mjs ${{ steps.dia.outputs.dia }}
 
   reels:
     needs: checar
@@ -86,7 +102,7 @@ jobs:
       - name: Roteiro do dia
         env:
           REELS_ATE: ${{ github.event.inputs.ate }}
-        run: node scripts/montar.mjs ${{ github.event.inputs.data }}
+        run: node scripts/montar.mjs ${{ needs.checar.outputs.dia }}
       - name: Narração
         run: python scripts/voz.py
       - name: Trilha e efeitos
