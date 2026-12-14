@@ -7,13 +7,15 @@
 // e o botão da matéria — ou um carrossel de cartões, no Giro pelo Paraná.
 // A palavra é sempre a mesma; o link certo vem da automação de cada post.
 //
-// Fora: alerta, tragédia e segurança ("comente LINK" num post de morte ou
-// crime soa desrespeitoso) — esses seguem com "link da bio".
+// Alertas (temporal, chuva forte, Defesa Civil, qualquer risco ao leitor)
+// ENTRAM: é quando a pessoa mais precisa da matéria completa (dez/2026).
+// Fora: tragédia e segurança ("comente LINK" num post de morte ou crime soa
+// desrespeitoso) — esses seguem com "link da bio".
 
 export const PALAVRA_GATILHO = "LINK";
 export const CTA_CARD = "Comente LINK";
 
-const FORA = new Set(["alerta", "tragedia", "seguranca"]);
+const FORA = new Set(["tragedia", "seguranca"]);
 
 /** O post usa "comente LINK"? */
 export function usaComentario(classe: string | null | undefined): boolean {
