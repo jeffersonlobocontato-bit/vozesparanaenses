@@ -26,6 +26,17 @@ const ZERNIO = "https://zernio.com/api/v1";
 const ATRASO_MAX_MS = 6 * 3_600_000;
 const INTERVALO_MINIMO_ABSOLUTO_MIN = 15;
 
+/** Marca de "conta desconectada" no campo erro dos posts da fila (lida pelo painel). */
+const MARCA_DESCONECTADA = "CONTA_DESCONECTADA";
+
+// deno-lint-ignore no-explicit-any
+async function marcarDesconectada(sb: any, agora: Date, motivo: string) {
+  await sb.from("instagram_posts")
+    .update({ erro: `${MARCA_DESCONECTADA}: ${motivo}`, atualizado_em: agora.toISOString() })
+    .eq("status", "agendado");
+  return json({ ok: false, parado: "conta_desconectada", motivo }, 409);
+}
+
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { ...cors, "content-type": "application/json" } });
 }
@@ -110,6 +121,12 @@ Deno.serve(async (req) => {
   if (!conta || conta.platform !== "instagram" || usuario !== String(cfg.zernio_username).toLowerCase()) {
     return json({ ok: false, parado: "conta_nao_confere", esperado: cfg.zernio_username, achado: conta ? `${conta.platform}:${usuario}` : null }, 409);
   }
+  // Conta desconectada no Zernio (senha trocada, verificação de segurança do
+  // Meta): não tenta publicar — os posts ficam na fila com a marca
+  // CONTA_DESCONECTADA, que acende o alerta no painel. Em dez/2026 o robô
+  // passou 10 dias gravando erro sem ninguém ver.
+  if (conta.isActive === false) return await marcarDesconectada(sb, agora, "conta inativa no Zernio");
+  await sb.from("instagram_posts").update({ erro: null }).eq("status", "agendado").like("erro", `${MARCA_DESCONECTADA}%`);
 
   // Reserva o post (evita duas chamadas publicarem o mesmo).
   const { data: reservado } = await sb.from("instagram_posts")
@@ -131,6 +148,11 @@ Deno.serve(async (req) => {
   if (res instanceof Error || !res.ok) {
     const status = res instanceof Error ? 0 : res.status;
     const detalhe = res instanceof Error ? res.message : (await res.text()).slice(0, 500);
+    if ((status === 401 || status === 403) && /disconnect|reconnect|expired|invalid/i.test(detalhe)) {
+      // Conta caiu entre a conferência e o post: devolve para a fila e avisa.
+      await sb.from("instagram_posts").update({ status: "agendado", publicado_em: null, atualizado_em: new Date().toISOString() }).eq("id", post.id);
+      return await marcarDesconectada(sb, agora, `${status}: ${detalhe.slice(0, 200)}`);
+    }
     if (status === 429) {
       // Limite de velocidade: volta para a fila 15 min depois.
       await sb.from("instagram_posts").update({

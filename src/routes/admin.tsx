@@ -98,12 +98,42 @@ function AdminLayout() {
                   <Eye className="h-3.5 w-3.5" /> Acesso de consulta: você vê os painéis e números, mas não altera nada.
                 </p>
               )}
+              <AvisoInstagramDesconectado />
               <Outlet />
             </div>
           </main>
         </div>
       )}
     </TemaAdminProvider>
+  );
+}
+
+/** Faixa vermelha em todas as páginas quando a conta do Instagram cai no Zernio
+ * (o robô marca os posts da fila com CONTA_DESCONECTADA e para de tentar). */
+function AvisoInstagramDesconectado() {
+  const [motivo, setMotivo] = useState<string | null>(null);
+  useEffect(() => {
+    let alive = true;
+    const ver = async () => {
+      try {
+        const sb = await getExternalBrowser();
+        const { data } = await sb.from("instagram_posts").select("erro").eq("status", "agendado")
+          .like("erro", "CONTA_DESCONECTADA%").limit(1).maybeSingle();
+        if (alive) setMotivo((data as { erro?: string } | null)?.erro ?? null);
+      } catch { /* sem acesso à tabela (papel Consulta): não mostra */ }
+    };
+    ver();
+    const t = setInterval(ver, 120_000);
+    return () => { alive = false; clearInterval(t); };
+  }, []);
+  if (!motivo) return null;
+  return (
+    <div role="alert" className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl px-4 py-3 text-sm"
+      style={{ background: "color-mix(in srgb, var(--vz-bad) 14%, transparent)", color: "var(--vz-bad)" }}>
+      <Instagram className="h-4 w-4 shrink-0" />
+      <strong>O Instagram @vozesparanaenses está desconectado no Zernio — nada está sendo publicado.</strong>
+      <span style={{ color: "var(--vz-t1)" }}>Reconecte a conta no Zernio (Conexões › Instagram › Reconectar) com o login da @vozesparanaenses. Os posts da fila saem sozinhos depois.</span>
+    </div>
   );
 }
 

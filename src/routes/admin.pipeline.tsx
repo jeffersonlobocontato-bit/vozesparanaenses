@@ -105,6 +105,7 @@ function PipelineAoVivo() {
   const [custoHoje, setCustoHoje] = useState<number | null>(null);
   const [params, setParams] = useState<Record<string, number>>({});
   const [assinaturas, setAssinaturas] = useState<Assinatura[]>([]);
+  const [igDesconectado, setIgDesconectado] = useState(false);
   const [editoriasHoje, setEditoriasHoje] = useState<{ nome: string; publicado_em: string }[]>([]);
   const [erro, setErro] = useState<string | null>(null);
   const [agora, setAgora] = useState(() => Date.now());
@@ -143,14 +144,16 @@ function PipelineAoVivo() {
   const carregarPainel = useCallback(async () => {
     try {
       const sb = await getExternalBrowser();
-      const [p, c, pr, a, ed] = await Promise.all([
+      const [p, c, pr, a, ed, ig] = await Promise.all([
         sb.rpc("pipeline_painel"),
         sb.rpc("custos_resumo"),
         sb.from("custos_parametros").select("chave, valor"),
         sb.from("assinaturas").select("*"),
         sb.from("generated_articles").select("publicado_em, categoria:editorial_categories(nome)")
           .eq("status", "publicado").gte("publicado_em", inicioDoDia()).limit(1000),
+        sb.from("instagram_posts").select("id", { count: "exact", head: true }).eq("status", "agendado").like("erro", "CONTA_DESCONECTADA%"),
       ]);
+      setIgDesconectado(!ig.error && (ig.count ?? 0) > 0);
       if (p.error) throw new Error(p.error.message);
       setPainel(p.data as Painel);
       if (!c.error) setCustoHoje(Number((c.data as { hoje?: { total_brl?: number } })?.hoje?.total_brl ?? 0));
@@ -312,7 +315,7 @@ function PipelineAoVivo() {
   // ---------------------------------------------------------- números
   const hoje = painel?.hoje;
   const horas = hoje ? horasPoupadas(hoje) : 0;
-  const alertas = montarAlertas(painel, assinaturas);
+  const alertas = montarAlertas(painel, assinaturas, igDesconectado);
 
   const editorias: Editoria[] = useMemo(() => {
     const ini = inicioTela.getTime();
@@ -477,7 +480,7 @@ function PipelineAoVivo() {
 
 type Alerta = { tom: "erro" | "aviso" | "ok"; titulo: string; nota: string; link?: string };
 
-function montarAlertas(p: Painel | null, assinaturas: Assinatura[]): Alerta[] {
+function montarAlertas(p: Painel | null, assinaturas: Assinatura[], igDesconectado = false): Alerta[] {
   if (!p) return [];
   const out: Alerta[] = [];
   const a = p.alertas;
@@ -507,6 +510,9 @@ function montarAlertas(p: Painel | null, assinaturas: Assinatura[]): Alerta[] {
   }
   if (p.revisao > 0) {
     out.push({ tom: "aviso", titulo: `${p.revisao} matéria${p.revisao === 1 ? "" : "s"} esperando o editor`, nota: "Seguradas pela criticidade. Abra Matérias e decida: publicar, editar ou rejeitar.", link: "/admin" });
+  }
+  if (igDesconectado) {
+    out.push({ tom: "erro", titulo: "Instagram desconectado no Zernio", nota: "Nenhum post sai até reconectar a @vozesparanaenses no Zernio. A fila espera e publica sozinha depois.", link: "/admin/instagram" });
   }
   if (p.instagram.ativo === false) {
     out.push({ tom: "aviso", titulo: "Robô do Instagram desligado", nota: "Nada vai para as redes até ligar em Instagram › Configuração.", link: "/admin/instagram" });
