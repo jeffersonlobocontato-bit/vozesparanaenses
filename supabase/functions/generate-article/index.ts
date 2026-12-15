@@ -938,7 +938,7 @@ async function copiarFotoParaStorage(sb: any, srcUrl: string, articleId: string,
     if (marcas?.length) {
       const recortada = await recortarImagem(buf, marcas);
       if (recortada) {
-        buf = recortada;
+        buf = new Uint8Array(recortada);
         mime = "image/jpeg";
         console.log(`[generate-article] marca recortada da foto ${srcUrl}`);
       }

@@ -399,11 +399,11 @@ ok("só Polícia Federal → sem foto", gid("seguranca", "Polícia Federal cumpr
 // Assunto pelo título; "periciado" de passagem não vira laboratório
 {
   const r = escolherFotoGenerica("seguranca", "A Patrulha Rural da Polícia Militar recuperou um Fiat Uno com alerta de furto em Ponta Grossa. O veículo foi periciado e encaminhado à Delegacia de Polícia Civil.", "abc", "Patrulha Rural recupera Fiat Uno com alerta de furto escondido em vegetação");
-  ok("patrulha da PM com carro periciado → foto da PM", !!r && /^pm-/.test(r.id), r);
+  ok("patrulha da PM com carro periciado → foto da PM", !!r && /^pm-/.test(r.id), r?.id ?? "nenhuma");
   const r2 = escolherFotoGenerica("seguranca", "O corpo foi levado ao IML.", "abc", "Corpo é encontrado em área de mata em Castro");
-  ok("corpo encontrado → perícia", !!r2 && /^pci-/.test(r2.id), r2);
+  ok("corpo encontrado → perícia", !!r2 && /^pci-/.test(r2.id), r2?.id ?? "nenhuma");
   const r3 = escolherFotoGenerica("seguranca", "A ocorrência foi atendida pela Polícia Militar.", "abc", "Incêndio destrói casa em Toledo");
-  ok("título de incêndio vence a PM do resumo", !!r3 && /^cbm-/.test(r3.id), r3);
+  ok("título de incêndio vence a PM do resumo", !!r3 && /^cbm-/.test(r3.id), r3?.id ?? "nenhuma");
 }
 // Helicóptero da PM e apreensão de drogas (31/10/2026)
 ok("helicóptero da PM → aéreo", gid("seguranca", "Helicóptero da PM resgata ferido em Guarapuava").startsWith("aereo-"));
