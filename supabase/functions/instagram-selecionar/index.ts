@@ -291,19 +291,34 @@ Deno.serve(comContextoIA("instagram-selecionar", async (req) => {
   // função morria com WORKER_RESOURCE_LIMIT (Satori + resvg + fotos) sem
   // gravar nada — e repetia a mesma tentativa a cada 30 min. Os que ficam de
   // fora não são marcados como usados: voltam a concorrer na rodada seguinte.
-  const MAX_AVULSOS_RODADA = 2;
+  //
+  // 15/12/2026: mesmo com 2 por rodada a função seguia caindo — já no
+  // PRIMEIRO card, depois de redigir e analisar a foto e antes de subir o
+  // PNG — e a mesma matéria era tentada de novo a cada 30 min (de 14/12 16h
+  // a 15/12 00h UTC nenhum post foi gravado). Agora: um card por rodada, e a
+  // tentativa é gravada ANTES do trabalho pesado (status "erro" com a marca
+  // abaixo). Se a função cair no meio, a linha fica como erro no painel e a
+  // matéria sai da disputa (jaUsados conta tudo que não é "descartado"), em
+  // vez de travar a fila. Se der certo, a mesma linha vira "agendado".
+  const MAX_AVULSOS_RODADA = 1;
+  const MARCA_TENTATIVA = "O robô caiu enquanto desenhava este card (a função passou do limite de memória ou de tempo). A matéria saiu da fila para não travar as outras; pode vetar.";
   for (const a of avulsos.slice(0, MAX_AVULSOS_RODADA)) {
     if (!dentro()) { resultado.push({ id: a.materia.id, pulado: "sem tempo neste ciclo" }); continue; }
     const quando = horarios.get(a.materia.id);
     if (!quando) { resultado.push({ id: a.materia.id, pulado: "fora da janela de hoje" }); continue; }
     const l = porId.get(a.materia.id)!;
+    const postId = crypto.randomUUID();
+    const { error: erroMarca } = await sb.from("instagram_posts").insert({
+      id: postId, tipo: "tipografico", classe: a.classe, status: "erro", artigos: [l.id], score: a.score,
+      motivo: `${a.classe} · peso ${a.score}`, erro: MARCA_TENTATIVA,
+    });
+    if (erroMarca) { resultado.push({ id: l.id, erro: `não gravou a tentativa: ${erroMarca.message}` }); continue; }
     try {
       const { card, red, fotoUrl, credito } = await cardDaMateria(l, a.classe, undefined, quando);
       // "Comente LINK e receba no direct" (fora alerta, tragédia e segurança).
       const comentario = usaComentario(a.classe);
       if (comentario) (card as { cta?: string }).cta = CTA_CARD;
       const png = await renderizarCard(card);
-      const postId = crypto.randomUUID();
       const imagens = await subir(postId, [png]);
       const nomeRegiao = l.regiao ? (NOME_REGIAO[l.regiao.slug] ?? l.regiao.nome) : null;
       const local = [l.cidade_principal, nomeRegiao && l.regiao?.slug !== "nacional" && l.regiao?.slug !== "internacional" ? nomeRegiao : null].filter(Boolean).join(" · ") || null;
@@ -312,18 +327,21 @@ Deno.serve(comContextoIA("instagram-selecionar", async (req) => {
         chamada: comentario ? chamadaComentario("avulso") : a.classe === "alerta" ? "Mais informações no link da bio." : undefined,
         hashtags: hashtags(a.materia, nomeRegiao),
       });
-      const { error } = await sb.from("instagram_posts").insert({
-        id: postId, tipo: card.formato === "foto" ? "foto" : card.formato, classe: a.classe, status: "agendado",
-        artigos: [l.id], score: a.score, motivo: `${a.classe} · peso ${a.score}`, // guarda a URL da foto (não o data URI) para poder renderizar de novo
+      const { error } = await sb.from("instagram_posts").update({
+        tipo: card.formato === "foto" ? "foto" : card.formato, status: "agendado", erro: null,
+        // guarda a URL da foto (não o data URI) para poder renderizar de novo
         card: card.formato === "foto" ? { ...card, foto: fotoUrl } : card,
         legenda, imagens, links: [{ titulo: l.titulo, url: `${SITE}/${l.regiao?.slug}/${l.slug}` }], agendado_para: quando.toISOString(),
-      });
+        atualizado_em: new Date().toISOString(),
+      }).eq("id", postId);
       if (error) throw new Error(error.message);
       ultimo = quando;
       linhaTempo.push({ t: quando.getTime(), chave: chaveVisual(card) });
       resultado.push({ id: l.id, post: postId, classe: a.classe, agendado_para: quando.toISOString() });
     } catch (e) {
-      resultado.push({ id: a.materia.id, erro: (e as Error).message });
+      const msg = (e as Error).message;
+      await sb.from("instagram_posts").update({ erro: `Não gerou o card: ${msg}`, atualizado_em: new Date().toISOString() }).eq("id", postId);
+      resultado.push({ id: a.materia.id, erro: msg });
     }
   }
 
