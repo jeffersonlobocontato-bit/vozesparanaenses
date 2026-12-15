@@ -14,8 +14,9 @@ import { comContextoIA, noContextoIA } from "../_shared/ia-uso.ts";
 //      horário livre (intervalo mínimo entre posts; alerta passa à frente).
 // Não publica: quem publica é instagram-publicar, um post por vez.
 //
-// Body opcional: { forcar_giro?: boolean, simular?: boolean } —
-//   simular: escolhe e devolve o plano sem gerar nem gravar nada.
+// Body opcional: { forcar_giro?: boolean, simular?: boolean, continuar_giro?: boolean } —
+//   simular: escolhe e devolve o plano sem gerar nem gravar nada;
+//   continuar_giro: chamada da própria função para renderizar mais lâminas do Giro.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { exigirInterno } from "../_shared/auth.ts";
@@ -47,6 +48,34 @@ const cors = {
 };
 const SITE = "https://vozesparanaenses.com.br";
 const ORCAMENTO_MS = 100_000;
+const SELECT_LINHA = "id, titulo, subtitulo, resumo, tldr, slug, cidade_principal, imagem_capa_url, imagem_credito, foto_origem, publicado_em, prioridade_crivo, tema_crivo, criticidade_nivel, destaque_home, regiao:regioes(slug, nome), categoria:editorial_categories(slug, nome)";
+// Giro pelo Paraná em etapas (15/12/2026): renderizar capa + 9 lâminas numa
+// rodada só estourava a memória (WORKER_RESOURCE_LIMIT às 19h12 de 15/12; em
+// 13/12 saíam só 4 imagens e o post dava erro). Agora o Giro nasce como
+// `planejado` com a capa, ganha LAMINAS_POR_RODADA lâminas por chamada (a
+// função chama a si mesma até terminar; o cron das :12/:42 retoma se a cadeia
+// cair) e só vira `agendado` completo — o instagram-publicar não vê `planejado`.
+const LAMINAS_POR_RODADA = 3;
+const GIRO_MAX_LAMINAS = 9;
+
+/** Dispara a própria função de novo (continuação do Giro), sem esperar o fim. */
+function encadear(body: Record<string, unknown>) {
+  const selfUrl = Deno.env.get("SUPABASE_URL");
+  const selfKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!selfUrl || !selfKey) return;
+  const ctrl = new AbortController();
+  const p = fetch(`${selfUrl}/functions/v1/instagram-selecionar`, {
+    method: "POST",
+    headers: { "content-type": "application/json", Authorization: `Bearer ${selfKey}`, apikey: selfKey },
+    body: JSON.stringify(body),
+    signal: ctrl.signal,
+  }).catch(() => {});
+  // A outra chamada segue sozinha; aqui só garantimos que o pedido saiu.
+  setTimeout(() => ctrl.abort(), 5_000);
+  // deno-lint-ignore no-explicit-any
+  const rt = (globalThis as any).EdgeRuntime;
+  if (rt && typeof rt.waitUntil === "function") rt.waitUntil(p);
+}
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { ...cors, "content-type": "application/json" } });
@@ -78,7 +107,7 @@ Deno.serve(comContextoIA("instagram-selecionar", async (req) => {
   const key = Deno.env.get("EXTERNAL_SUPABASE_SERVICE_ROLE_KEY");
   const aiKey = Deno.env.get("LOVABLE_API_KEY");
   if (!url || !key) return json({ error: "missing_external_supabase_env" }, 500);
-  let body: { forcar_giro?: boolean; simular?: boolean } = {};
+  let body: { forcar_giro?: boolean; simular?: boolean; continuar_giro?: boolean } = {};
   try { body = await req.json(); } catch { body = {}; }
 
   const sb = createClient(url, key, { auth: { persistSession: false } });
@@ -137,7 +166,7 @@ Deno.serve(comContextoIA("instagram-selecionar", async (req) => {
 
   const carregar = async (horas: number) => {
     const { data } = await sb.from("generated_articles")
-      .select("id, titulo, subtitulo, resumo, tldr, slug, cidade_principal, imagem_capa_url, imagem_credito, foto_origem, publicado_em, prioridade_crivo, tema_crivo, criticidade_nivel, destaque_home, regiao:regioes(slug, nome), categoria:editorial_categories(slug, nome)")
+      .select(SELECT_LINHA)
       .eq("status", "publicado").gte("publicado_em", new Date(agora.getTime() - horas * 3_600_000).toISOString())
       .order("publicado_em", { ascending: false }).limit(400);
     return ((data ?? []) as unknown as Linha[]).filter((l) => !jaUsados.has(l.id));
@@ -286,6 +315,73 @@ Deno.serve(comContextoIA("instagram-selecionar", async (req) => {
     };
   }
 
+  // 0. Giro em montagem: a rodada só continua o Giro (mais lâminas) e sai —
+  // nada de avulsos/coluna na mesma chamada, para não somar memória.
+  {
+    const { data: emMontagem } = await sb.from("instagram_posts")
+      .select("id, artigos, imagens, card, agendado_para, criado_em")
+      .eq("tipo", "giro").eq("status", "planejado").gte("criado_em", inicioDoDiaSP(agora).toISOString())
+      .order("criado_em", { ascending: true }).limit(1).maybeSingle();
+    if (emMontagem) {
+      const g = emMontagem as { id: string; artigos: string[]; imagens: string[] | null; card: Card; agendado_para: string | null };
+      const r = await continuarGiro(g);
+      if (!r.pronto) encadear({ continuar_giro: true });
+      return json({ ok: true, giro: g.id, ...r, ms: Date.now() - inicio });
+    }
+    if (body.continuar_giro) return json({ ok: true, giro: "nada em montagem", ms: Date.now() - inicio });
+  }
+
+  async function subirUm(postId: string, i: number, png: Uint8Array): Promise<string> {
+    const path = `${diaSP(agora)}/${postId}/${String(i + 1).padStart(2, "0")}.png`;
+    const { error } = await sb.storage.from("instagram").upload(path, png, { contentType: "image/png", upsert: true });
+    if (error) throw new Error(`upload ${path}: ${error.message}`);
+    return sb.storage.from("instagram").getPublicUrl(path).data.publicUrl;
+  }
+
+  /** Renderiza as próximas lâminas do Giro; quando completa, põe na fila. */
+  async function continuarGiro(g: { id: string; artigos: string[]; imagens: string[] | null; card: Card; agendado_para: string | null }): Promise<{ pronto: boolean; imagens: number; erro?: string }> {
+    const imagens = [...(g.imagens ?? [])];
+    const ids = (g.artigos ?? []).slice(0, GIRO_MAX_LAMINAS);
+    let erro: string | undefined;
+    try {
+      if (!imagens.length) imagens.push(await subirUm(g.id, 0, await renderizarCard(g.card)));
+      const faltam = ids.slice(imagens.length - 1, imagens.length - 1 + LAMINAS_POR_RODADA);
+      if (faltam.length) {
+        const { data } = await sb.from("generated_articles").select(SELECT_LINHA).in("id", faltam);
+        const linhas = new Map(((data ?? []) as unknown as Linha[]).map((l) => [l.id, l]));
+        for (const id of faltam) {
+          if (!dentro()) break;
+          const l = linhas.get(id);
+          if (!l) throw new Error(`matéria ${id} não encontrada`);
+          const atual = imagens.length; // capa é a 0; lâmina n é a imagem n
+          const { card } = await cardDaMateria(l, "regional", { atual, total: ids.length });
+          (card as { cta?: string }).cta = CTA_CARD;
+          imagens.push(await subirUm(g.id, atual, await renderizarCard(card)));
+          await sb.from("instagram_posts").update({ imagens, atualizado_em: new Date().toISOString() }).eq("id", g.id);
+        }
+      }
+    } catch (e) {
+      erro = (e as Error).message;
+    }
+    const completo = imagens.length >= ids.length + 1;
+    // Uma lâmina que falha não trava o Giro para sempre: com capa + 3 ou mais
+    // lâminas, sai com o que tem; com menos, vira erro (visível no painel).
+    if (completo || (erro && imagens.length >= 4)) {
+      const quando = new Date(Math.max(new Date(g.agendado_para ?? agora).getTime(), agora.getTime() + 60_000));
+      await sb.from("instagram_posts").update({
+        status: "agendado", imagens, agendado_para: quando.toISOString(), atualizado_em: new Date().toISOString(),
+        erro: erro ? `giro saiu com ${imagens.length - 1} lâminas: ${erro}`.slice(0, 300) : null,
+      }).eq("id", g.id);
+      return { pronto: true, imagens: imagens.length, erro };
+    }
+    if (erro) {
+      await sb.from("instagram_posts").update({ status: "erro", imagens, erro: `giro: ${erro}`.slice(0, 300), atualizado_em: new Date().toISOString() }).eq("id", g.id);
+      return { pronto: true, imagens: imagens.length, erro };
+    }
+    await sb.from("instagram_posts").update({ imagens, atualizado_em: new Date().toISOString() }).eq("id", g.id);
+    return { pronto: false, imagens: imagens.length };
+  }
+
   // 1. Avulsos — no máximo MAX_AVULSOS_RODADA cards renderizados por rodada.
   // Em 14/12/2026 a fila acumulou 7 avulsos depois de um dia parado e a
   // função morria com WORKER_RESOURCE_LIMIT (Satori + resvg + fotos) sem
@@ -327,36 +423,32 @@ Deno.serve(comContextoIA("instagram-selecionar", async (req) => {
     }
   }
 
-  // 2. Giro pelo Paraná (capa + até 9 lâminas: o Instagram aceita 10 imagens por carrossel)
+  // 2. Giro pelo Paraná (capa + até 9 lâminas: o Instagram aceita 10 imagens
+  // por carrossel). Aqui nasce `planejado` só com a capa; as lâminas vêm nas
+  // chamadas seguintes (ver continuarGiro / LAMINAS_POR_RODADA).
   if (giro.length && dentro()) {
     const quando = horarios.get("giro");
     if (quando) {
       try {
-        const laminas = giro.slice(0, 9);
         const capa: Card = {
           formato: "giro-capa", data: dataPorExtenso(agora),
           itens: giro.map((g) => { const l = porId.get(g.materia.id)!; return { regiao: l.regiao?.slug ?? "", cidade: l.cidade_principal, titulo: l.titulo }; }),
         };
-        const pngs = [await renderizarCard(capa)];
-        for (let i = 0; i < laminas.length && dentro(); i++) {
-          const l = porId.get(laminas[i].materia.id)!;
-          const { card } = await cardDaMateria(l, "regional", { atual: i + 1, total: laminas.length });
-          (card as { cta?: string }).cta = CTA_CARD;
-          pngs.push(await renderizarCard(card));
-        }
         const postId = crypto.randomUUID();
-        const imagens = await subir(postId, pngs);
         const linhasGiro = giro.map((g) => porId.get(g.materia.id)!);
         const texto = `Giro pelo Paraná: as notícias de hoje em ${giro.length} regiões.\n\n` +
           linhasGiro.map((l, i) => `${i + 1}. ${NOME_REGIAO[l.regiao?.slug ?? ""] ?? l.regiao?.nome}${l.cidade_principal ? ` (${l.cidade_principal})` : ""}: ${l.titulo}`).join("\n");
         const legenda = montarLegenda({ texto, chamada: chamadaComentario("giro"), hashtags: ["#VozesParanaenses", "#Parana", "#GiroPeloParana"] });
         const { error } = await sb.from("instagram_posts").insert({
-          id: postId, tipo: "giro", classe: "regional", status: "agendado", artigos: linhasGiro.map((l) => l.id),
-          score: Math.max(...giro.map((g) => g.score)), motivo: `giro · ${giro.length} regiões`, card: capa, legenda, imagens,
+          id: postId, tipo: "giro", classe: "regional", status: "planejado", artigos: linhasGiro.map((l) => l.id),
+          score: Math.max(...giro.map((g) => g.score)), motivo: `giro · ${giro.length} regiões`, card: capa, legenda, imagens: [],
           links: linhasGiro.map((l) => ({ titulo: l.titulo, url: `${SITE}/${l.regiao?.slug}/${l.slug}` })), agendado_para: quando.toISOString(),
         });
         if (error) throw new Error(error.message);
-        resultado.push({ giro: postId, regioes: giro.length, imagens: imagens.length, agendado_para: quando.toISOString() });
+        const capaUrl = await subirUm(postId, 0, await renderizarCard(capa));
+        await sb.from("instagram_posts").update({ imagens: [capaUrl], atualizado_em: new Date().toISOString() }).eq("id", postId);
+        encadear({ continuar_giro: true });
+        resultado.push({ giro: postId, regioes: giro.length, montando: true, agendado_para: quando.toISOString() });
       } catch (e) {
         resultado.push({ giro: "erro", erro: (e as Error).message });
       }
