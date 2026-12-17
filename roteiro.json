@@ -1,0 +1,334 @@
+{
+ "fps": 30,
+ "audio": "audio/mix.wav",
+ "data": "2026-12-16",
+ "cenas": [
+  {
+   "tipo": "abertura",
+   "dur": 3.6,
+   "data": "Quarta-feira, 16 de dezembro",
+   "chamadas": [
+    "Temporal no RS desliga linhas de",
+    "Caesb suspende fornecimento de água em",
+    "Inflação na Grande Curitiba sobe 0,13%",
+    "Falha na Linha 15-Prata fecha estações"
+   ],
+   "narracao": "Resumo do dia. Vozes Paranaenses.",
+   "voz_dur": 3.29,
+   "voz": "audio/voz-0.wav"
+  },
+  {
+   "tipo": "noticia",
+   "dur": 6.62,
+   "estilo": "foto",
+   "chapeu": "Mundo",
+   "cor": "#C3B2EC",
+   "titulo": "Temporal no RS desliga linhas de transmissão entre Brasil e Argentina",
+   "linhaFina": "Estrutura de 525 kV da Taesa sofre danos em Santo Ângelo; empresa pede isenção de penalidades ao governo federal",
+   "foto": "fotos/n0.jpg",
+   "video": null,
+   "videoDur": null,
+   "credito": "Gilson Abreu/AEN",
+   "numero": null,
+   "palavras": [
+    {
+     "t": 0.495,
+     "fim": 0.963,
+     "texto": "Temporal"
+    },
+    {
+     "t": 0.975,
+     "fim": 1.108,
+     "texto": "no"
+    },
+    {
+     "t": 1.12,
+     "fim": 1.622,
+     "texto": "RS"
+    },
+    {
+     "t": 1.633,
+     "fim": 2.102,
+     "texto": "desliga"
+    },
+    {
+     "t": 2.113,
+     "fim": 2.414,
+     "texto": "linhas"
+    },
+    {
+     "t": 2.425,
+     "fim": 2.504,
+     "texto": "de"
+    },
+    {
+     "t": 2.515,
+     "fim": 3.14,
+     "texto": "transmissão"
+    },
+    {
+     "t": 3.162,
+     "fim": 3.329,
+     "texto": "entre"
+    },
+    {
+     "t": 3.341,
+     "fim": 3.776,
+     "texto": "Brasil"
+    },
+    {
+     "t": 3.787,
+     "fim": 3.876,
+     "texto": "e"
+    },
+    {
+     "t": 3.887,
+     "fim": 4.546,
+     "texto": "Argentina"
+    }
+   ],
+   "transicao": "balao",
+   "narracao": "Temporal no RS desliga linhas de transmissão entre Brasil e Argentina.",
+   "voz_dur": 4.92,
+   "voz": "audio/voz-1.wav"
+  },
+  {
+   "tipo": "noticia",
+   "dur": 6.45,
+   "estilo": "foto",
+   "chapeu": "Brasil · Nacional",
+   "cor": "#C9D4CE",
+   "titulo": "Caesb suspende fornecimento de água em Águas Claras nesta quarta-feira",
+   "linhaFina": "Interrupção atinge regiões do Distrito Federal das 9h às 18h para obras de manutenção preventiva na rede",
+   "foto": "fotos/n1.jpg",
+   "video": null,
+   "videoDur": null,
+   "credito": "Gausanchennai / Wikimedia Commons CC BY-SA 4.0",
+   "numero": null,
+   "palavras": [
+    {
+     "t": 0.495,
+     "fim": 0.93,
+     "texto": "Caesb"
+    },
+    {
+     "t": 0.941,
+     "fim": 1.399,
+     "texto": "suspende"
+    },
+    {
+     "t": 1.41,
+     "fim": 2.091,
+     "texto": "fornecimento"
+    },
+    {
+     "t": 2.102,
+     "fim": 2.213,
+     "texto": "de"
+    },
+    {
+     "t": 2.225,
+     "fim": 2.526,
+     "texto": "água"
+    },
+    {
+     "t": 2.537,
+     "fim": 2.66,
+     "texto": "em"
+    },
+    {
+     "t": 2.671,
+     "fim": 2.972,
+     "texto": "Águas"
+    },
+    {
+     "t": 2.983,
+     "fim": 3.374,
+     "texto": "Claras"
+    },
+    {
+     "t": 3.385,
+     "fim": 3.664,
+     "texto": "nesta"
+    },
+    {
+     "t": 3.687,
+     "fim": 4.379,
+     "texto": "quarta-feira"
+    }
+   ],
+   "transicao": "chicote",
+   "narracao": "Caesb suspende fornecimento de água em Águas Claras nesta quarta-feira.",
+   "voz_dur": 4.75,
+   "voz": "audio/voz-2.wav"
+  },
+  {
+   "tipo": "noticia",
+   "dur": 7.51,
+   "estilo": "foto",
+   "chapeu": "Curitiba · Economia",
+   "cor": "#F0B07A",
+   "titulo": "Inflação na Grande Curitiba sobe 0,13% e fica abaixo da média nacional",
+   "linhaFina": "Queda na tarifa de saneamento ameniza a alta nos preços de alimentos na capital e região metropolitana",
+   "foto": "fotos/n2.jpg",
+   "video": null,
+   "videoDur": null,
+   "credito": "Oleg Yunakov / Wikimedia Commons CC BY-SA 4.0",
+   "numero": null,
+   "palavras": [
+    {
+     "t": 0.495,
+     "fim": 0.952,
+     "texto": "Inflação"
+    },
+    {
+     "t": 0.963,
+     "fim": 1.086,
+     "texto": "na"
+    },
+    {
+     "t": 1.097,
+     "fim": 1.421,
+     "texto": "Grande"
+    },
+    {
+     "t": 1.432,
+     "fim": 1.934,
+     "texto": "Curitiba"
+    },
+    {
+     "t": 1.946,
+     "fim": 2.292,
+     "texto": "sobe"
+    },
+    {
+     "t": 2.303,
+     "fim": 3.798,
+     "texto": "0,13%"
+    },
+    {
+     "t": 3.809,
+     "fim": 3.854,
+     "texto": "e"
+    },
+    {
+     "t": 3.865,
+     "fim": 4.088,
+     "texto": "fica"
+    },
+    {
+     "t": 4.1,
+     "fim": 4.501,
+     "texto": "abaixo"
+    },
+    {
+     "t": 4.512,
+     "fim": 4.624,
+     "texto": "da"
+    },
+    {
+     "t": 4.635,
+     "fim": 4.903,
+     "texto": "média"
+    },
+    {
+     "t": 4.914,
+     "fim": 5.439,
+     "texto": "nacional"
+    }
+   ],
+   "transicao": "iris",
+   "narracao": "Inflação na Grande Curitiba sobe 0,13% e fica abaixo da média nacional.",
+   "voz_dur": 5.81,
+   "voz": "audio/voz-3.wav"
+  },
+  {
+   "tipo": "noticia",
+   "dur": 6.96,
+   "estilo": "numero",
+   "chapeu": "Brasil · Nacional",
+   "cor": "#C9D4CE",
+   "titulo": "Falha na Linha 15-Prata fecha estações e aciona ônibus Paese em SP",
+   "linhaFina": "Problema de equipamento interrompe o trecho entre Vila Prudente e Vila Tolstoi nesta quarta-feira (16)",
+   "foto": null,
+   "video": null,
+   "videoDur": null,
+   "credito": null,
+   "numero": null,
+   "palavras": [
+    {
+     "t": 0.495,
+     "fim": 0.807,
+     "texto": "Falha"
+    },
+    {
+     "t": 0.818,
+     "fim": 0.908,
+     "texto": "na"
+    },
+    {
+     "t": 0.919,
+     "fim": 1.153,
+     "texto": "Linha"
+    },
+    {
+     "t": 1.164,
+     "fim": 2.068,
+     "texto": "15-Prata"
+    },
+    {
+     "t": 2.079,
+     "fim": 2.358,
+     "texto": "fecha"
+    },
+    {
+     "t": 2.37,
+     "fim": 2.85,
+     "texto": "estações"
+    },
+    {
+     "t": 2.861,
+     "fim": 2.983,
+     "texto": "e"
+    },
+    {
+     "t": 3.006,
+     "fim": 3.43,
+     "texto": "aciona"
+    },
+    {
+     "t": 3.463,
+     "fim": 3.821,
+     "texto": "ônibus"
+    },
+    {
+     "t": 3.832,
+     "fim": 4.278,
+     "texto": "Paese"
+    },
+    {
+     "t": 4.289,
+     "fim": 4.39,
+     "texto": "em"
+    },
+    {
+     "t": 4.401,
+     "fim": 4.881,
+     "texto": "SP"
+    }
+   ],
+   "transicao": "luz",
+   "narracao": "Falha na Linha 15-Prata fecha estações e aciona ônibus Paese em SP.",
+   "voz_dur": 5.26,
+   "voz": "audio/voz-4.wav"
+  },
+  {
+   "tipo": "assinatura",
+   "dur": 10.18,
+   "transicao": "balao",
+   "narracao": "Vozes Paranaenses: o portal com sotaque de todas as regiões. Siga o perfil e acompanhe o Paraná todo dia.",
+   "voz_dur": 7.08,
+   "voz": "audio/voz-5.wav"
+  }
+ ]
+}
