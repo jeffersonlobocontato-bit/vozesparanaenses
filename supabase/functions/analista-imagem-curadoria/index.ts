@@ -25,7 +25,7 @@ import { exigirInterno } from "../_shared/auth.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { avaliarFotos, escolherFotoBaixoRisco, planejarImagem, type AvaliacaoFoto } from "../_shared/analista-imagem.ts";
 import { garantirPreviaLeve } from "../_shared/previa-leve.ts";
-import { buscarCommonsTema, copiarImagemParaStorage, CREDITO_IA, ehTemaPolicial, gerarIlustracaoTematica, type FotoCandidata } from "../_shared/imagem.ts";
+import { buscarCommonsTema, copiarImagemParaStorage, CREDITO_IA, ehTemaPolicial, gerarIlustracaoTematica, imagemEhANoticia, type FotoCandidata } from "../_shared/imagem.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -42,6 +42,7 @@ type Materia = {
   titulo: string;
   resumo: string | null;
   regiao_id: string;
+  cluster_id?: string | null;
   categoria: { slug?: string } | { slug?: string }[] | null;
 };
 
@@ -72,7 +73,7 @@ Deno.serve(comContextoIA("analista-imagem-curadoria", async (req) => {
   // antiga de IA pela regra nova (foto livre do tema › imagem realista de IA).
   if (body.article_id && body.refazer) {
     const { data: m } = await sb.from("generated_articles")
-      .select("id, titulo, resumo, regiao_id, categoria:editorial_categories(slug), imagem_capa_url, og_image_url, imagem_credito, imagem_legenda")
+      .select("id, titulo, resumo, regiao_id, cluster_id, categoria:editorial_categories(slug), imagem_capa_url, og_image_url, imagem_credito, imagem_legenda")
       .eq("id", body.article_id).maybeSingle();
     if (!m) return json({ error: "materia_nao_encontrada" }, 404);
     const catRel = (m as unknown as Materia).categoria;
@@ -102,7 +103,7 @@ Deno.serve(comContextoIA("analista-imagem-curadoria", async (req) => {
     }
 
     let q = sb.from("generated_articles")
-      .select("id, titulo, resumo, regiao_id, categoria:editorial_categories(slug)")
+      .select("id, titulo, resumo, regiao_id, cluster_id, categoria:editorial_categories(slug)")
       .eq("regiao_id", regiaoId).eq("status", "publicado").is("imagem_capa_url", null)
       .order("publicado_em", { ascending: false }).limit(10);
     q = body.article_id ? q.eq("id", body.article_id) : q.is("imagem_analise", null).gte("publicado_em", desde);
@@ -134,6 +135,14 @@ async function analisarMateria(
   escopo: string,
 ): Promise<{ decisao: "foto_commons" | "ilustracao_ia" | "sem_imagem"; motivo: string }> {
   identificarIA({ artigo_id: m.id });
+  // A imagem é a notícia (regra do editor, 18/12/2026): só a foto real do
+  // fato serviria — nem foto ilustrativa nem IA. Não gasta análise.
+  if (imagemEhANoticia(`${m.titulo}. ${m.resumo ?? ""}`)) {
+    const motivo = "a imagem é a notícia: só a foto real do fato serviria";
+    await sb.from("generated_articles")
+      .update({ imagem_analise: { em: new Date().toISOString(), escopo, decisao: "sem_imagem", motivo } }).eq("id", m.id);
+    return { decisao: "sem_imagem", motivo };
+  }
   const plano = await planejarImagem(aiKey, { titulo: m.titulo, resumo: m.resumo, escopo });
   const analise: Record<string, unknown> = { em: new Date().toISOString(), escopo, plano };
 
@@ -182,6 +191,18 @@ async function analisarMateria(
   if (ehTemaPolicial(`${m.titulo}. ${m.resumo ?? ""}`)) {
     await registrar("sem_imagem", { motivo: "tema policial: sem ilustração de IA", avaliacoes });
     return { decisao: "sem_imagem", motivo: "tema policial: sem ilustração de IA" };
+  }
+  // Fato específico nunca ganha imagem gerada (regra do editor, 18/12/2026):
+  // IA só quando o crivo classificou a pauta como assunto geral ("tematica").
+  // Sem essa classificação, vale a regra mais segura: sem imagem.
+  let tipoImagem: string | null = null;
+  if (m.cluster_id) {
+    const { data: c } = await sb.from("article_clusters").select("imagem_tipo").eq("id", m.cluster_id).maybeSingle();
+    tipoImagem = (c as { imagem_tipo?: string | null } | null)?.imagem_tipo ?? null;
+  }
+  if (tipoImagem !== "tematica") {
+    await registrar("sem_imagem", { motivo: "fato específico: sem ilustração de IA", avaliacoes });
+    return { decisao: "sem_imagem", motivo: "fato específico: sem ilustração de IA" };
   }
   const ilustracao = await gerarIlustracaoTematica({ sb, aiKey, articleId: m.id, tema: `${m.titulo}. ${m.resumo ?? ""}` });
   if (ilustracao) {

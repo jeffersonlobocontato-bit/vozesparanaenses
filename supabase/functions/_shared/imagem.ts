@@ -55,6 +55,27 @@ export function ehTemaPolicial(texto: string, categoriaSlug?: string | null): bo
   return TEMA_POLICIAL.test(texto.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""));
 }
 
+// A IMAGEM É A NOTÍCIA (regra do editor, 18/12/2026): pauta cujo fato são
+// fotos, vídeos ou imagens ("fotos mostram", "vídeo flagra", "imagens
+// viralizam"). Só vale com a foto real e utilizável; sem ela a pauta é
+// descartada — nunca ilustração de IA, foto de arquivo ou só texto.
+const MIDIA = "(?:fotos?|fotografias?|imagens?|videos?|filmagens?|gravac(?:ao|oes)|cenas|selfies?|prints?)";
+const VERBO_MIDIA = "(?:mostra|revela|flagra|registra|exibe|captura|comprova|viraliza|circula|vaza|repercute)\\w*";
+const IMAGEM_NOTICIA = [
+  new RegExp(`\\b${MIDIA}\\b[^.!?;:]{0,70}?\\b${VERBO_MIDIA}`),
+  /\b(?:cameras?|drones?|satelites?|cinegrafistas?)\b[^.!?;:]{0,40}?\b(?:flagra|registra|mostra|captura|filma|grava)\w*/,
+  /\b(?:veja|confira|assista)\b[^.!?;:]{0,25}\b(?:fotos?|imagens?|videos?)\b/,
+  /\b(?:flagrad|filmad|fotografad|gravad)[oa]s?\b[^.!?;:]{0,30}\b(?:em|por) (?:video|fotos?|cameras?|drone|imagens)\b/,
+  /\b(?:fotos?|imagens?|videos?) (?:ineditas?|exclusiv\w+|vazad\w+|de satelite)\b/,
+];
+
+export const MOTIVO_IMAGEM_E_NOTICIA = "A imagem é a notícia e não há foto real utilizável (pública, com crédito da fonte) para prová-la.";
+
+export function imagemEhANoticia(texto: string): boolean {
+  const t = texto.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  return IMAGEM_NOTICIA.some((re) => re.test(t));
+}
+
 /** Gera a ilustração temática, sobe no storage e devolve a URL pública. */
 export async function gerarIlustracaoTematica(p: {
   sb: Sb;
@@ -64,6 +85,7 @@ export async function gerarIlustracaoTematica(p: {
   categoriaSlug?: string | null;
 }): Promise<string | null> {
   if (ehTemaPolicial(p.tema, p.categoriaSlug)) return null;
+  if (imagemEhANoticia(p.tema)) return null;
   try {
     const res = await chamarIA("imagem_geracao", AI_URL, {
       method: "POST",

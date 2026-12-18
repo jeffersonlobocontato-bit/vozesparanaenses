@@ -25,7 +25,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { carregarCidades, cidadePorNome } from "../_shared/cidades.ts";
 import { decidirFormato, decidirImagem, ehAbrangenciaNacional, podeIrParaDobra, prioridadeDoTema, temaHeuristico, type DecisaoImagem, type OrigemPauta, type Prioridade, type Tema, type TipoImagem } from "../_shared/crivo-editorial.ts";
 import { fotoLivrePorTema } from "../_shared/foto-tema.ts";
-import { CREDITO_IA, fotoDaCidade, gerarIlustracaoTematica } from "../_shared/imagem.ts";
+import { CREDITO_IA, fotoDaCidade, gerarIlustracaoTematica, imagemEhANoticia, MOTIVO_IMAGEM_E_NOTICIA } from "../_shared/imagem.ts";
 import { avaliarCriticidade, carregarConfigCriticidade } from "../_shared/criticidade.ts";
 import { ehDeHojeOuOntem, ehDoDia } from "../_shared/data-publicacao.ts";
 import { classificarFoto, creditoParaExibir, ehAgenciaPublica, type FotoStatus } from "../_shared/foto-credito.ts";
@@ -343,6 +343,16 @@ Deno.serve(comContextoIA("generate-article", async (req) => {
   const fotoStatus: FotoStatus = rawFotoAutorizada
     ? "autorizada"
     : raws.some((r) => r.imagem_original_url && !logos.has(r.id)) ? "proibida" : "sem_foto";
+
+  // A imagem é a notícia (regra do editor, 18/12/2026): sem a foto real e
+  // utilizável da fonte, a pauta é descartada ANTES de redigir. Matéria
+  // criada pelo editor segue (a decisão é dele).
+  if (!manual && !rawFotoAutorizada && imagemEhANoticia(`${facts.o_que ?? ""}`)) {
+    await encerrarCluster(sb, clusterId, rawIdsCluster, "descartado");
+    await sb.from("article_clusters").update({ descarte_motivo: MOTIVO_IMAGEM_E_NOTICIA }).eq("id", clusterId);
+    console.log(`[generate-article] cluster ${clusterId} descartado — ${MOTIVO_IMAGEM_E_NOTICIA}`);
+    return json({ ok: true, vetado: true, motivo: MOTIVO_IMAGEM_E_NOTICIA });
+  }
 
   const tema = (cluster.tema_crivo as Tema | null) ?? temaHeuristico(`${facts.o_que ?? ""} ${facts.quem ?? ""}`);
   const prioridade = (cluster.prioridade_crivo as Prioridade | null) ?? prioridadeDoTema(tema);
@@ -743,6 +753,17 @@ Você é repórter, não comentarista. Relate o fato; não tome partido.
         fotoOrigem = FOTO_ORIGEM_GENERICA;
       } catch (_) { /* segue sem foto */ }
     }
+  }
+
+  // A imagem é a notícia (18/12/2026): o título final diz que o fato são
+  // fotos/vídeo e a matéria não ficou com a foto real da fonte → descarta
+  // (não sai só com texto, com foto de arquivo nem com ilustração).
+  if (!manual && fotoOrigem !== "fonte_autorizada" && imagemEhANoticia(`${parsed.titulo}. ${parsed.subtitulo ?? ""}`)) {
+    await sb.from("generated_articles").delete().eq("id", inserted.id);
+    await encerrarCluster(sb, clusterId, rawIdsCluster, "descartado");
+    await sb.from("article_clusters").update({ descarte_motivo: MOTIVO_IMAGEM_E_NOTICIA }).eq("id", clusterId);
+    console.log(`[generate-article] cluster ${clusterId} descartado depois de redigir — ${MOTIVO_IMAGEM_E_NOTICIA}`);
+    return json({ ok: true, vetado: true, motivo: MOTIVO_IMAGEM_E_NOTICIA });
   }
 
   // Só havia foto repetida (de outra matéria recente de outro assunto): em
