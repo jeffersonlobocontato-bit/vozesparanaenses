@@ -53,10 +53,28 @@ async function webpParaJpeg(buf: Uint8Array): Promise<Uint8Array> {
   return new Uint8Array(await encodeJpeg(img, { quality: 85 }));
 }
 
+/**
+ * Foto do storage do Supabase pedida já reduzida (1080 px de largura, o
+ * tamanho do card). Uma foto grande decodificada pelo resvg ocupa dezenas de
+ * MB e derrubava a função (15/12/2026). Se o projeto não tiver a
+ * transformação de imagem, a chamada falha e usamos a original.
+ */
+export function urlReduzida(url: string): string | null {
+  const m = url.match(/^(https:\/\/[^/]+)\/storage\/v1\/object\/public\/([^?#]+)$/);
+  if (!m) return null;
+  return `${m[1]}/storage/v1/render/image/public/${m[2]}?width=1080&resize=contain&quality=80&format=origin`;
+}
+
 /** Baixa uma imagem e devolve data URI (o Satori não busca rede sozinho de forma confiável). */
 export async function imagemComoDataUri(url: string): Promise<string | null> {
   try {
-    const res = await fetch(url, { headers: { "user-agent": "VozesParanaensesBot/1.0" } });
+    const headers = { "user-agent": "VozesParanaensesBot/1.0" };
+    const reduzida = urlReduzida(url);
+    let res = reduzida ? await fetch(reduzida, { headers }).catch(() => null) : null;
+    if (!res?.ok) {
+      await res?.body?.cancel();
+      res = await fetch(url, { headers });
+    }
     if (!res.ok) return null;
     let tipo = (res.headers.get("content-type") ?? "image/jpeg").split(";")[0];
     let buf: Uint8Array = new Uint8Array(await res.arrayBuffer());
