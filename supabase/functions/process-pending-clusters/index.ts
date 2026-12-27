@@ -46,6 +46,25 @@ Deno.serve(async (req) => {
 
   const sb = createClient(url, key, { auth: { persistSession: false } });
 
+  // Teto diário (27/12/2026): o portal é protótipo, sem monetização, então
+  // escreve no máximo MATERIAS_POR_DIA matérias por dia (horário de Brasília).
+  // Conta também as extrações de fatos do dia, a etapa mais cara, para que
+  // pautas barradas depois da extração não furem o teto de gasto.
+  const desde = inicioDoDiaBrasilia();
+  const [pub, ext] = await Promise.all([
+    sb.from("generated_articles").select("id", { count: "exact", head: true })
+      .eq("status", "publicado").gte("publicado_em", desde),
+    sb.from("ia_uso").select("id", { count: "exact", head: true })
+      .eq("funcao", "extract-facts").eq("etapa", "fatos").eq("sucesso", true).gte("criado_em", desde),
+  ]);
+  const publicadasHoje = pub.count ?? 0;
+  const extracoesHoje = ext.count ?? 0;
+  const vagas = Math.min(MATERIAS_POR_DIA - publicadasHoje, EXTRACOES_POR_DIA - extracoesHoje);
+  if (vagas <= 0) {
+    return json({ ok: true, processadas: 0, motivo: "teto_diario", publicadasHoje, extracoesHoje });
+  }
+  const lote = Math.min(limit, vagas);
+
   // Pautas que estavam aguardando o próximo passo do pipeline.
   let q = sb
     .from("article_clusters")
@@ -57,7 +76,7 @@ Deno.serve(async (req) => {
     // já ter generated_articles, mas continuar com status pendente por migração
     // incompleta. Se limitarmos antes de filtrar, a função devolve pendentes=0
     // e o painel para sem escrever nada.
-    .limit(limit * 10);
+    .limit(lote * 10);
   if (body.regiao_id) q = q.eq("regiao_id", body.regiao_id);
 
   const { data: pendentes, error } = await q;
@@ -82,7 +101,7 @@ Deno.serve(async (req) => {
   const livres = pendentes.filter((c) => !bloqueados.has(c.id));
   const vencidas = await pautasVencidas(sb, livres.map((c) => c.id));
   if (vencidas.size) await descartar(sb, [...vencidas]);
-  const fila = livres.filter((c) => !vencidas.has(c.id)).slice(0, limit);
+  const fila = livres.filter((c) => !vencidas.has(c.id)).slice(0, lote);
 
   const runAll = async () => {
     const CONCURRENCY = body.sync ? 2 : 3;
@@ -172,6 +191,18 @@ async function markClustersDone(sb: any, ids: string[]) {
 // falhava (JSON truncado, nota inválida) continuava pendente e era repetida a
 // cada 4 minutos: duas pautas chegaram a ~500 extrações de fatos cada.
 const MAX_TENTATIVAS = 3;
+
+// Teto diário de matérias escritas pela IA, e de extrações de fatos (o dobro,
+// porque parte das pautas é barrada por duplicidade ou criticidade).
+const MATERIAS_POR_DIA = 30;
+const EXTRACOES_POR_DIA = 60;
+
+// Meia-noite de hoje no horário de Brasília (UTC-3, sem horário de verão).
+function inicioDoDiaBrasilia(): string {
+  const local = new Date(Date.now() - 3 * 3600_000);
+  local.setUTCHours(0, 0, 0, 0);
+  return new Date(local.getTime() + 3 * 3600_000).toISOString();
+}
 // Falta de crédito, limite de taxa e IA pausada não são culpa da pauta.
 const STATUS_NAO_CONTA = new Set([402, 403, 429, 503]);
 
