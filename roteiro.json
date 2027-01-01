@@ -1,0 +1,483 @@
+{
+ "fps": 30,
+ "audio": "audio/mix.wav",
+ "data": "2026-12-31",
+ "cenas": [
+  {
+   "tipo": "abertura",
+   "dur": 3.6,
+   "data": "Quinta-feira, 31 de dezembro",
+   "chamadas": [
+    "Operação de Réveillon mobiliza 1,5 mil",
+    "Sanepar investe R$ 11,55 bilhões e",
+    "Tarifa do transporte coletivo sobe para",
+    "Cursos gratuitos em Londrina ensinam doces",
+    "Lago Igapó II tem pedalinhos e"
+   ],
+   "narracao": "Resumo do dia. Vozes Paranaenses.",
+   "voz_dur": 3.29,
+   "voz": "audio/voz-0.wav"
+  },
+  {
+   "tipo": "noticia",
+   "dur": 8.04,
+   "estilo": "foto",
+   "chapeu": "Matinhos · Segurança",
+   "cor": "#F0B07A",
+   "titulo": "Operação de Réveillon mobiliza 1,5 mil profissionais de segurança no Litoral",
+   "linhaFina": "Esquema nos sete municípios litorâneos conta com 250 viaturas, aeronaves, embarcações e 111 postos de guarda-vidas",
+   "foto": "fotos/n0.jpg",
+   "video": null,
+   "videoDur": null,
+   "credito": "SESP",
+   "numero": null,
+   "palavras": [
+    {
+     "t": 0.495,
+     "fim": 1.187,
+     "texto": "Matinhos"
+    },
+    {
+     "t": 1.416,
+     "fim": 1.951,
+     "texto": "Operação"
+    },
+    {
+     "t": 1.962,
+     "fim": 2.041,
+     "texto": "de"
+    },
+    {
+     "t": 2.052,
+     "fim": 2.465,
+     "texto": "Réveillon"
+    },
+    {
+     "t": 2.476,
+     "fim": 3.056,
+     "texto": "mobiliza"
+    },
+    {
+     "t": 3.079,
+     "fim": 4.116,
+     "texto": "1,5 mil"
+    },
+    {
+     "t": 4.128,
+     "fim": 4.753,
+     "texto": "profissionais"
+    },
+    {
+     "t": 4.764,
+     "fim": 4.842,
+     "texto": "de"
+    },
+    {
+     "t": 4.853,
+     "fim": 5.366,
+     "texto": "segurança"
+    },
+    {
+     "t": 5.378,
+     "fim": 5.445,
+     "texto": "no"
+    },
+    {
+     "t": 5.456,
+     "fim": 5.947,
+     "texto": "Litoral"
+    }
+   ],
+   "transicao": "balao",
+   "narracao": "Matinhos. Operação de Réveillon mobiliza 1,5 mil profissionais de segurança no Litoral.",
+   "voz_dur": 6.34,
+   "voz": "audio/voz-1.wav"
+  },
+  {
+   "tipo": "noticia",
+   "dur": 9.28,
+   "estilo": "foto",
+   "chapeu": "São José dos Pinhais · Cidades",
+   "cor": "#F0B07A",
+   "titulo": "Sanepar investe R$ 11,55 bilhões e amplia rede de esgoto no Paraná",
+   "linhaFina": "Cobertura do serviço alcança 83,7% no estado com tratamento integral do volume recolhido entre 2019 e 2025",
+   "foto": "fotos/n1.jpg",
+   "video": null,
+   "videoDur": null,
+   "credito": "Sanepar",
+   "numero": null,
+   "palavras": [
+    {
+     "t": 0.495,
+     "fim": 0.751,
+     "texto": "São"
+    },
+    {
+     "t": 0.762,
+     "fim": 1.075,
+     "texto": "José"
+    },
+    {
+     "t": 1.086,
+     "fim": 1.242,
+     "texto": "dos"
+    },
+    {
+     "t": 1.254,
+     "fim": 1.812,
+     "texto": "Pinhais"
+    },
+    {
+     "t": 2.041,
+     "fim": 2.565,
+     "texto": "Sanepar"
+    },
+    {
+     "t": 2.576,
+     "fim": 3.023,
+     "texto": "investe"
+    },
+    {
+     "t": 3.067,
+     "fim": 5.355,
+     "texto": "R$ 11,55 bilhões"
+    },
+    {
+     "t": 5.366,
+     "fim": 5.467,
+     "texto": "e"
+    },
+    {
+     "t": 5.534,
+     "fim": 5.936,
+     "texto": "amplia"
+    },
+    {
+     "t": 5.947,
+     "fim": 6.226,
+     "texto": "rede"
+    },
+    {
+     "t": 6.237,
+     "fim": 6.304,
+     "texto": "de"
+    },
+    {
+     "t": 6.315,
+     "fim": 6.717,
+     "texto": "esgoto"
+    },
+    {
+     "t": 6.728,
+     "fim": 6.817,
+     "texto": "no"
+    },
+    {
+     "t": 6.829,
+     "fim": 7.208,
+     "texto": "Paraná"
+    }
+   ],
+   "transicao": "chicote",
+   "narracao": "São José dos Pinhais. Sanepar investe R$ 11,55 bilhões e amplia rede de esgoto no Paraná.",
+   "voz_dur": 7.58,
+   "voz": "audio/voz-2.wav"
+  },
+  {
+   "tipo": "noticia",
+   "dur": 6.98,
+   "estilo": "foto",
+   "chapeu": "Apucarana · Cidades",
+   "cor": "#F0B07A",
+   "titulo": "Tarifa do transporte coletivo sobe para R$ 5,60 em Apucarana",
+   "linhaFina": null,
+   "foto": "fotos/n2.jpg",
+   "video": null,
+   "videoDur": null,
+   "credito": "Divulgação/Prefeitura de Apucarana",
+   "numero": null,
+   "palavras": [
+    {
+     "t": 0.495,
+     "fim": 0.852,
+     "texto": "Tarifa"
+    },
+    {
+     "t": 0.863,
+     "fim": 0.952,
+     "texto": "do"
+    },
+    {
+     "t": 0.963,
+     "fim": 1.488,
+     "texto": "transporte"
+    },
+    {
+     "t": 1.499,
+     "fim": 1.968,
+     "texto": "coletivo"
+    },
+    {
+     "t": 1.979,
+     "fim": 2.303,
+     "texto": "sobe"
+    },
+    {
+     "t": 2.314,
+     "fim": 2.492,
+     "texto": "para"
+    },
+    {
+     "t": 2.504,
+     "fim": 4.144,
+     "texto": "R$ 5,60 "
+    },
+    {
+     "t": 4.155,
+     "fim": 4.3,
+     "texto": "em"
+    },
+    {
+     "t": 4.312,
+     "fim": 4.903,
+     "texto": "Apucarana"
+    }
+   ],
+   "transicao": "iris",
+   "narracao": "Tarifa do transporte coletivo sobe para R$ 5,60 em Apucarana.",
+   "voz_dur": 5.28,
+   "voz": "audio/voz-3.wav"
+  },
+  {
+   "tipo": "noticia",
+   "dur": 5.97,
+   "estilo": "foto",
+   "chapeu": "Londrina · Cidades",
+   "cor": "#F0B07A",
+   "titulo": "Cursos gratuitos em Londrina ensinam doces de Páscoa e açougue",
+   "linhaFina": "Capacitações oferecem 15 vagas por turma nas unidades do Senac Centro e Senac Norte",
+   "foto": "fotos/n3.jpg",
+   "video": null,
+   "videoDur": null,
+   "credito": "Emerson Dias / NCom",
+   "numero": null,
+   "palavras": [
+    {
+     "t": 0.495,
+     "fim": 0.829,
+     "texto": "Cursos"
+    },
+    {
+     "t": 0.841,
+     "fim": 1.332,
+     "texto": "gratuitos"
+    },
+    {
+     "t": 1.343,
+     "fim": 1.466,
+     "texto": "em"
+    },
+    {
+     "t": 1.477,
+     "fim": 1.979,
+     "texto": "Londrina"
+    },
+    {
+     "t": 2.057,
+     "fim": 2.448,
+     "texto": "ensinam"
+    },
+    {
+     "t": 2.459,
+     "fim": 2.827,
+     "texto": "doces"
+    },
+    {
+     "t": 2.838,
+     "fim": 2.917,
+     "texto": "de"
+    },
+    {
+     "t": 2.928,
+     "fim": 3.341,
+     "texto": "Páscoa"
+    },
+    {
+     "t": 3.352,
+     "fim": 3.408,
+     "texto": "e"
+    },
+    {
+     "t": 3.419,
+     "fim": 3.899,
+     "texto": "açougue"
+    }
+   ],
+   "transicao": "luz",
+   "narracao": "Cursos gratuitos em Londrina ensinam doces de Páscoa e açougue.",
+   "voz_dur": 4.27,
+   "voz": "audio/voz-4.wav"
+  },
+  {
+   "tipo": "noticia",
+   "dur": 6.81,
+   "estilo": "foto",
+   "chapeu": "Londrina · Cidades",
+   "cor": "#F0B07A",
+   "titulo": "Lago Igapó II tem pedalinhos e esportes aquáticos no verão",
+   "linhaFina": "Atividades náuticas funcionam todos os dias em Londrina, com opções de caiaque, prancha e bicicleta aquática",
+   "foto": "fotos/n4.jpg",
+   "video": null,
+   "videoDur": null,
+   "credito": "Emerson Dias / N.Com",
+   "numero": null,
+   "palavras": [
+    {
+     "t": 0.495,
+     "fim": 1.075,
+     "texto": "Londrina"
+    },
+    {
+     "t": 1.304,
+     "fim": 1.583,
+     "texto": "Lago"
+    },
+    {
+     "t": 1.594,
+     "fim": 1.94,
+     "texto": "Igapó"
+    },
+    {
+     "t": 1.951,
+     "fim": 2.375,
+     "texto": "II"
+    },
+    {
+     "t": 2.387,
+     "fim": 2.521,
+     "texto": "tem"
+    },
+    {
+     "t": 2.532,
+     "fim": 3.067,
+     "texto": "pedalinhos"
+    },
+    {
+     "t": 3.079,
+     "fim": 3.179,
+     "texto": "e"
+    },
+    {
+     "t": 3.201,
+     "fim": 3.67,
+     "texto": "esportes"
+    },
+    {
+     "t": 3.681,
+     "fim": 4.284,
+     "texto": "aquáticos"
+    },
+    {
+     "t": 4.295,
+     "fim": 4.384,
+     "texto": "no"
+    },
+    {
+     "t": 4.396,
+     "fim": 4.73,
+     "texto": "verão"
+    }
+   ],
+   "transicao": "glitch",
+   "narracao": "Londrina. Lago Igapó II tem pedalinhos e esportes aquáticos no verão.",
+   "voz_dur": 5.11,
+   "voz": "audio/voz-5.wav"
+  },
+  {
+   "tipo": "noticia",
+   "dur": 8.56,
+   "estilo": "numero",
+   "chapeu": "Foz do Iguaçu · Segurança",
+   "cor": "#F0B07A",
+   "titulo": "Receita Federal apreende mais de 280 mil emagrecedores em 2026",
+   "linhaFina": "Volume recolhido na fronteira cresce 2.858% entre maio e dezembro em comparação com o mesmo período de 2025",
+   "foto": null,
+   "video": null,
+   "videoDur": null,
+   "credito": null,
+   "numero": {
+    "valor": "280.835",
+    "rotulo": "unidades apreendidas em 2026"
+   },
+   "palavras": [
+    {
+     "t": 0.495,
+     "fim": 0.796,
+     "texto": "Foz"
+    },
+    {
+     "t": 0.807,
+     "fim": 0.908,
+     "texto": "do"
+    },
+    {
+     "t": 0.919,
+     "fim": 1.432,
+     "texto": "Iguaçu"
+    },
+    {
+     "t": 1.661,
+     "fim": 2.119,
+     "texto": "Receita"
+    },
+    {
+     "t": 2.13,
+     "fim": 2.576,
+     "texto": "Federal"
+    },
+    {
+     "t": 2.588,
+     "fim": 3.012,
+     "texto": "apreende"
+    },
+    {
+     "t": 3.023,
+     "fim": 3.291,
+     "texto": "mais"
+    },
+    {
+     "t": 3.302,
+     "fim": 3.391,
+     "texto": "de"
+    },
+    {
+     "t": 3.402,
+     "fim": 4.474,
+     "texto": "280 mil"
+    },
+    {
+     "t": 4.485,
+     "fim": 5.199,
+     "texto": "emagrecedores"
+    },
+    {
+     "t": 5.21,
+     "fim": 6.483,
+     "texto": "em 2026"
+    }
+   ],
+   "transicao": "balao",
+   "narracao": "Foz do Iguaçu. Receita Federal apreende mais de 280 mil emagrecedores em 2026.",
+   "voz_dur": 6.86,
+   "voz": "audio/voz-6.wav"
+  },
+  {
+   "tipo": "assinatura",
+   "dur": 10.18,
+   "transicao": "balao",
+   "narracao": "Vozes Paranaenses: o portal com sotaque de todas as regiões. Siga o perfil e acompanhe o Paraná todo dia.",
+   "voz_dur": 7.08,
+   "voz": "audio/voz-7.wav"
+  }
+ ]
+}
